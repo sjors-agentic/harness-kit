@@ -1,7 +1,7 @@
 # Reusable: install (bun.lock: bun install --frozen-lockfile, otherwise npm ci), harness-kit check, bun test, tsc.
 #   jobs:
 #     check:
-#       uses: srobroek/harness-kit/.github/workflows/check.yml@v1.0.0   # same version as the package pin
+#       uses: sjors-agentic/harness-kit/.github/workflows/check.yml@v1.0.0   # same version as the package pin
 name: check
 
 on:

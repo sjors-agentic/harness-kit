@@ -189,12 +189,12 @@ describe("validate-pi", () => {
 })
 
 describe("check: workflow tag against package pin", () => {
-  const consumer = (ref: string) => {
+  const consumer = (ref: string, owner = "sjors-agentic") => {
     writeFileSync(path.join(root, "package.json"), JSON.stringify({ devDependencies: { "@srobroek/harness-kit": "1.2.3" } }))
     mkdirSync(path.join(root, ".github", "workflows"), { recursive: true })
     writeFileSync(
       path.join(root, ".github", "workflows", "ci.yml"),
-      `jobs:\n  check:\n    uses: srobroek/harness-kit/.github/workflows/check.yml@${ref}\n`,
+      `jobs:\n  check:\n    uses: ${owner}/harness-kit/.github/workflows/check.yml@${ref}\n`,
     )
     run("build")
     // No Claude CLI here; the warning is printed before validation is attempted.
@@ -205,6 +205,11 @@ describe("check: workflow tag against package pin", () => {
     const result = consumer("v1.2.0")
     expect(result.err).toContain("ci.yml:3 uses harness-kit workflow @v1.2.0")
     expect(result.err).toContain("use @v1.2.3")
+  })
+
+  test("still checks a ref that names the old owner", () => {
+    expect(consumer("v1.2.0", "srobroek").err).toContain("use @v1.2.3")
+    expect(consumer("v1.2.3", "srobroek").err).not.toContain("warning:")
   })
 
   test("warns about a branch ref", () => {

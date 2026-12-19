@@ -5,11 +5,11 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/srobroek/harness-kit.git"
+    "url": "git+https://github.com/sjors-agentic/harness-kit.git"
   },
-  "homepage": "https://github.com/srobroek/harness-kit#readme",
+  "homepage": "https://github.com/sjors-agentic/harness-kit#readme",
   "bugs": {
-    "url": "https://github.com/srobroek/harness-kit/issues"
+    "url": "https://github.com/sjors-agentic/harness-kit/issues"
   },
   "type": "module",
   "bin": {

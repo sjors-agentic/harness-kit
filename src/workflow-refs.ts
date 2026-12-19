@@ -5,9 +5,10 @@ import { existsSync, readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { pinnedVersion } from "./update"
 
-const REF = /srobroek\/harness-kit\/\.github\/workflows\/[\w.-]+@([^\s"'#]+)/g
+// The repo moved from srobroek to sjors-agentic; consumers may still pin the old path, which redirects.
+const REF = /(?:sjors-agentic|srobroek)\/harness-kit\/\.github\/workflows\/[\w.-]+@([^\s"'#]+)/g
 
-/** Warnings for `uses: srobroek/harness-kit/...@ref` lines whose ref is not `v<pinned package version>`. */
+/** Warnings for `uses: sjors-agentic/harness-kit/...@ref` (or the old `srobroek/` owner) lines whose ref is not `v<pinned package version>`. */
 export function workflowRefWarnings(root: string): string[] {
   let pinned: string
   try {
