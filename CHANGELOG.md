@@ -1,3 +1,9 @@
+## [1.13.0](https://github.com/srobroek/harness-kit/compare/v1.12.0...v1.13.0) (2026-12-19)
+
+### Features
+
+* let a companion name a git source that counts as installed ([#49](https://github.com/srobroek/harness-kit/issues/49)) ([a3aecc0](https://github.com/srobroek/harness-kit/commit/a3aecc04dcf5368650acb96d6330ae2011f443b8))
+
 ## [1.12.0](https://github.com/srobroek/harness-kit/compare/v1.11.3...v1.12.0) (2026-12-07)
 
 ### Features
