@@ -145,7 +145,7 @@ export function readCompanions(where: string, field: string, raw: unknown): Comp
   return raw.map((item: unknown, index): Companion => {
     const at = `${field}[${index}]`
     if (!isRecord(item)) fail(where, `"${at}" must be an object with package and for`)
-    onlyKeys(where, `${at}.`, item, ["package", "for", "required", "range"])
+    onlyKeys(where, `${at}.`, item, ["package", "for", "required", "range", "source"])
     const name = nonEmptyString(where, `${at}.package`, item.package)
     if (!NPM_PACKAGE.test(name) || name.length > NPM_NAME_MAX) fail(where, `"${at}.package" must be an npm package name, such as "@scope/pi-tools", got ${JSON.stringify(name)}`)
     if (seen.has(name)) fail(where, `"${field}" lists "${name}" twice`)
@@ -155,6 +155,11 @@ export function readCompanions(where: string, field: string, raw: unknown): Comp
     if (item.required !== undefined && typeof item.required !== "boolean") fail(where, `"${at}.required" must be true or false`)
     const companion: Companion = { package: name, for: purpose, required: item.required === true }
     if (item.range !== undefined) companion.range = versionRange(where, `${at}.range`, item.range)
+    if (item.source !== undefined) {
+      const source = nonEmptyString(where, `${at}.source`, item.source)
+      if (!/^(npm|git):\S+$/.test(source)) fail(where, `"${at}.source" must be an "npm:" or "git:" source without spaces, such as "git:github.com/owner/repo", got ${JSON.stringify(source)}`)
+      companion.source = source
+    }
     return companion
   })
 }

@@ -541,7 +541,7 @@ function ownedRootFiles(plugin: Plugin, harness: Harness, config: Config): strin
 /** The "Works with" section of the pi README: each companion, what it is for, and how to install it. */
 function worksWith(companions: readonly Companion[]): string {
   const cellText = (text: string) => text.replaceAll("|", "\\|")
-  const rows = companions.map((item) => `| \`${item.package}\` | ${item.required ? "yes" : "no"} | ${cellText(item.for)} | \`pi install npm:${item.package}\` |`)
+  const rows = companions.map((item) => `| \`${item.package}\` | ${item.required ? "yes" : "no"} | ${cellText(item.for)} | \`pi install ${item.source ?? `npm:${item.package}`}\` |`)
   return ["## Works with", "", "This package works with these pi packages. Install them next to it.", "", "| Package | Required | For | Install |", "| --- | --- | --- | --- |", ...rows, ""].join("\n")
 }
 
