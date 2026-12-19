@@ -30,7 +30,7 @@ describe("renovate preset: Markdown managers", () => {
   test("the harness-kit group takes the regex managers' updates", () => {
     const rule = preset.packageRules.find((r) => r.groupName === "harness-kit")
     expect(rule?.matchManagers).toContain("custom.regex")
-    expect(rule?.matchPackageNames).toEqual(["@srobroek/harness-kit", "srobroek/harness-kit"])
+    expect(rule?.matchPackageNames).toEqual(["@srobroek/harness-kit", "sjors-agentic/harness-kit", "srobroek/harness-kit"])
   })
 
   test.each(["bun", "npm"])("the harness-kit group also takes the %s manager's pin of the package, so bun.lock and package-lock.json repos both move with the workflows", (manager) => {
@@ -39,19 +39,24 @@ describe("renovate preset: Markdown managers", () => {
   })
 
   test("a workflow ref yields the repo and the tag with its v", () => {
-    const text = "    uses: srobroek/harness-kit/.github/workflows/check.yml@v1.4.0\n    uses: srobroek/harness-kit/.github/workflows/release.yml@v12.0.10"
+    const text = "    uses: sjors-agentic/harness-kit/.github/workflows/check.yml@v1.4.0\n    uses: sjors-agentic/harness-kit/.github/workflows/release.yml@v12.0.10"
     expect(capture(workflowRefs, text)).toEqual([
-      { depName: "srobroek/harness-kit", currentValue: "v1.4.0" },
-      { depName: "srobroek/harness-kit", currentValue: "v12.0.10" },
+      { depName: "sjors-agentic/harness-kit", currentValue: "v1.4.0" },
+      { depName: "sjors-agentic/harness-kit", currentValue: "v12.0.10" },
     ])
   })
 
+  test("a workflow ref that still names the old owner is matched too", () => {
+    const text = "    uses: srobroek/harness-kit/.github/workflows/check.yml@v1.4.0"
+    expect(capture(workflowRefs, text)).toEqual([{ depName: "srobroek/harness-kit", currentValue: "v1.4.0" }])
+  })
+
   test.each([
-    ["the placeholder", "uses: srobroek/harness-kit/.github/workflows/check.yml@vX.Y.Z"],
+    ["the placeholder", "uses: sjors-agentic/harness-kit/.github/workflows/check.yml@vX.Y.Z"],
     ["another owner", "uses: other/harness-kit/.github/workflows/check.yml@v1.4.0"],
     ["another action", "uses: actions/checkout@v4.1.0"],
-    ["a ref that is not a release tag", "uses: srobroek/harness-kit/.github/workflows/check.yml@main"],
-    ["a tag without patch", "uses: srobroek/harness-kit/.github/workflows/check.yml@v1.4"],
+    ["a ref that is not a release tag", "uses: sjors-agentic/harness-kit/.github/workflows/check.yml@main"],
+    ["a tag without patch", "uses: sjors-agentic/harness-kit/.github/workflows/check.yml@v1.4"],
   ])("a workflow ref is not matched: %s", (_name, line) => {
     expect(capture(workflowRefs, line)).toEqual([])
   })
@@ -71,7 +76,7 @@ describe("renovate preset: Markdown managers", () => {
     ["the placeholder", '{ "@srobroek/harness-kit": "X.Y.Z" }'],
     ["a range", '{ "@srobroek/harness-kit": "^1.4.0" }'],
     ["another scope", "npm i @other/harness-kit@1.4.0"],
-    ["a workflow ref", "uses: srobroek/harness-kit/.github/workflows/check.yml@v1.4.0"],
+    ["a workflow ref", "uses: sjors-agentic/harness-kit/.github/workflows/check.yml@v1.4.0"],
     ["the commit-message form", "chore(deps): bump @srobroek/harness-kit to 1.4.0"],
   ])("a package version is not matched: %s", (_name, line) => {
     expect(capture(packageVersions, line)).toEqual([])
@@ -131,7 +136,7 @@ describe("renovate preset: automerge", () => {
   test("the last rule that sets automerge turns it off for the harness-kit packages and @opencode/*", () => {
     const last = [...rules].reverse().find((r) => r.automerge !== undefined)
     expect(last).toMatchObject({ automerge: false })
-    expect(last?.matchPackageNames).toEqual(["@srobroek/harness-kit", "srobroek/harness-kit", "@opencode/**"])
+    expect(last?.matchPackageNames).toEqual(["@srobroek/harness-kit", "sjors-agentic/harness-kit", "srobroek/harness-kit", "@opencode/**"])
   })
 
   test("the host modules are disabled, so the host catalog sets their versions", () => {

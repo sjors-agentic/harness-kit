@@ -35,6 +35,7 @@
       ],
       "matchPackageNames": [
         "@srobroek/harness-kit",
+        "sjors-agentic/harness-kit",
         "srobroek/harness-kit"
       ],
       "groupName": "harness-kit",
@@ -91,6 +92,7 @@
       "description": "Never automerge what is not a plain dependency bump: a harness-kit bump has to regenerate files, and @opencode/* has to move with the pinned host modules. Last, so it overrides the rules above.",
       "matchPackageNames": [
         "@srobroek/harness-kit",
+        "sjors-agentic/harness-kit",
         "srobroek/harness-kit",
         "@opencode/**"
       ],
@@ -100,12 +102,12 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Workflow refs quoted in Markdown: srobroek/harness-kit/.github/workflows/<file>.yml@vX.Y.Z. The tag keeps its v, as in the git tag.",
+      "description": "Workflow refs quoted in Markdown: sjors-agentic/harness-kit/ (or the old srobroek/harness-kit/, which redirects).github/workflows/<file>.yml@vX.Y.Z. The tag keeps its v, as in the git tag.",
       "managerFilePatterns": [
         "**/*.md"
       ],
       "matchStrings": [
-        "(?<depName>srobroek/harness-kit)/\\.github/workflows/[\\w.-]+\\.ya?ml@(?<currentValue>v\\d+\\.\\d+\\.\\d+)"
+        "(?<depName>(?:sjors-agentic|srobroek)/harness-kit)/\\.github/workflows/[\\w.-]+\\.ya?ml@(?<currentValue>v\\d+\\.\\d+\\.\\d+)"
       ],
       "datasourceTemplate": "github-tags",
       "versioningTemplate": "semver"

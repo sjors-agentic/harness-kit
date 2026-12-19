@@ -1,7 +1,7 @@
 # Reusable: multi-semantic-release with the GitHub plugin. The caller's release config names the plugin.
 #   jobs:
 #     release:
-#       uses: srobroek/harness-kit/.github/workflows/release.yml@v1.0.0   # same version as the package pin
+#       uses: sjors-agentic/harness-kit/.github/workflows/release.yml@v1.0.0   # same version as the package pin
 #       permissions: { contents: write, issues: write, pull-requests: write }
 #
 # With `npm-publish: true` the job also publishes each plugin's pi tree to npm (the release preset's `publishPi`),

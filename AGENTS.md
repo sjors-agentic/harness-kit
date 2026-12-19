@@ -40,8 +40,8 @@ Trusted publishing needs an existing package, so v1.0.0 is published by hand onc
 
 1. `npm login` (session login; no token is stored).
 2. `npm publish --access public --provenance=false` (provenance only works from CI).
-3. Register the trusted publisher: `npm trust github @srobroek/harness-kit --file publish.yml --repo srobroek/harness-kit --allow-publish` (npm 11.15 or later, 2FA on), or npmjs.com > the package > Settings > Trusted publishing > GitHub Actions, repository `srobroek/harness-kit`, workflow `publish.yml`.
-4. `gh variable set RELEASE_ENABLED --body true --repo srobroek/harness-kit`.
+3. Register the trusted publisher: `npm trust github @srobroek/harness-kit --file publish.yml --repo sjors-agentic/harness-kit --allow-publish` (npm 11.15 or later, 2FA on), or npmjs.com > the package > Settings > Trusted publishing > GitHub Actions, repository `sjors-agentic/harness-kit`, workflow `publish.yml`.
+4. `gh variable set RELEASE_ENABLED --body true --repo sjors-agentic/harness-kit`.
 5. `npm logout`.
 
 A new trusted publisher expires unless its first CI publish succeeds within 2 days, so merge a releasable commit soon after step 3.
