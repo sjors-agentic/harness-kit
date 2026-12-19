@@ -1,3 +1,9 @@
+## [1.13.1](https://github.com/sjors-agentic/harness-kit/compare/v1.13.0...v1.13.1) (2026-12-19)
+
+### Bug Fixes
+
+* recognise the sjors-agentic/harness-kit repo path in the Renovate preset and workflow-refs ([#50](https://github.com/sjors-agentic/harness-kit/issues/50)) ([0c35d51](https://github.com/sjors-agentic/harness-kit/commit/0c35d51037b959a22cae81572709304ec2d43925))
+
 ## [1.13.0](https://github.com/srobroek/harness-kit/compare/v1.12.0...v1.13.0) (2026-12-19)
 
 ### Features
