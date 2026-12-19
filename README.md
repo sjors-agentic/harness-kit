@@ -237,12 +237,13 @@ An agent package's prompts may refer to skills that other pi packages ship. Some
 | `for` | required | One line on what the plugin uses it for. |
 | `required` | `false` | The plugin's gates need the package to work. |
 | `range` | `*` | The semver range of the package in a published `peerDependencies`. |
+| `source` | `npm:<package>` | The pi source to install it from, `npm:` or `git:`, such as `git:github.com/owner/repo`. The install hint and the "Works with" table name it, and a settings entry equal to it, or to it plus `@<ref>`, counts as installed. |
 
 The pi tree uses the list in three places. OpenCode, Claude and OMP trees do not, because they install no pi packages:
 
 1. `pi/README.md` gets a "Works with" table: each package, whether it is required, what it is for, and `pi install npm:<package>`. It follows the plugin's own `README.md`. A plugin without one gets a heading with the pi package name and its description first. Dropping `companions` leaves the README in place when `pi.publish` is off; delete it by hand.
 2. With `pi.publish` on, `pi/package.json` lists each companion in `peerDependencies` at its range, and as optional in `peerDependenciesMeta`.
-3. The prerequisite check (`_kit/prereqs.ts`) is vendored for companions too. At `session_start` it reads the `packages` of pi's settings in the agent directory (`$PI_CODING_AGENT_DIR/settings.json`, default `~/.pi/agent/settings.json`) and in the project (`.pi/settings.json`). An entry `npm:<package>`, with or without `@<version>`, counts as installed, and so does a local path whose `package.json` has the companion's name. A git source does not count, because its name is not known without the clone. Each missing companion goes into the same notice as the missing tools, with its install command. `missingRequired()` and `prereqMessage(name)` cover required companions.
+3. The prerequisite check (`_kit/prereqs.ts`) is vendored for companions too. At `session_start` it reads the `packages` of pi's settings in the agent directory (`$PI_CODING_AGENT_DIR/settings.json`, default `~/.pi/agent/settings.json`) and in the project (`.pi/settings.json`). An entry `npm:<package>`, with or without `@<version>`, counts as installed, and so does a local path whose `package.json` has the companion's name. A git source counts only when the companion names it in `source`, because its package name is not known without the clone. Each missing companion goes into the same notice as the missing tools, with its install command. `missingRequired()` and `prereqMessage(name)` cover required companions.
 
 ### The pi target
 

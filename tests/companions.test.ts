@@ -40,6 +40,7 @@ describe("companions in the plugin settings", () => {
     ["a required that is not a boolean", [{ package: "pi-x", for: "x", required: 1 }], /"agent-plugins\.companions\[0\]\.required" must be true or false/],
     ["a range that is not supported", [{ package: "pi-x", for: "x", range: "latest" }], /"agent-plugins\.companions\[0\]\.range": "latest" is not a supported semver range/],
     ["an unknown key", [{ package: "pi-x", for: "x", optional: true }], /unknown key "agent-plugins\.companions\[0\]\.optional"/],
+    ["a source that is neither npm: nor git:", [{ package: "pi-x", for: "x", source: "https://e.com/x" }], /"agent-plugins\.companions\[0\]\.source" must be an "npm:" or "git:" source/],
     ["a package listed twice", [QUALITY, QUALITY], /lists "@srobroek\/pi-code-quality" twice/],
   ])("rejects %s, naming the file and the field", (_label, raw, message) => {
     expect(() => read(raw)).toThrow(message)
@@ -100,6 +101,25 @@ describe("the companion check", () => {
     const gate = { bin: "gatekeeper", for: "the gate", required: true, install: { url: "https://e.com/g" } }
     const { deps } = setup([QUALITY, { ...TOOLCHAIN, required: false }], [gate])
     expect(missingRequired(deps)).toEqual(["gatekeeper", "@srobroek/pi-code-quality"])
+  })
+
+  test("a companion with a git source is installed by an entry equal to it, with or without @ref, and its hint names the source", () => {
+    const git = { package: "pi-subagents", for: "council advisors", required: true, source: "git:github.com/nicobailon/pi-subagents" }
+    const { agent, deps } = setup([git])
+    expect(prereqMessage("pi-subagents", deps)).toBe("demo needs pi-subagents (required, for council advisors): not installed; install: pi install git:github.com/nicobailon/pi-subagents")
+    settings(agent, ["git:github.com/nicobailon/pi-subagents-fork"])
+    expect(missingRequired(deps)).toEqual(["pi-subagents"])
+    for (const entry of ["git:github.com/nicobailon/pi-subagents", { source: "git:github.com/nicobailon/pi-subagents@main" }]) {
+      const fresh = setup([git])
+      settings(fresh.agent, [entry])
+      expect(missingRequired(fresh.deps)).toEqual([])
+    }
+  })
+
+  test("a git entry installs nothing for a companion that names no source", () => {
+    const { agent, deps } = setup([{ package: "pi-subagents", for: "x", required: true }])
+    settings(agent, ["git:github.com/nicobailon/pi-subagents"])
+    expect(missingRequired(deps)).toEqual(["pi-subagents"])
   })
 
   test("an unreadable settings file installs nothing", () => {
