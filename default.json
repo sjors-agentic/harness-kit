@@ -2,7 +2,7 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": "The harness-kit rules on top of the shared ci-workflows preset: the package pin, the workflow tags and the versions quoted in Markdown move together as one PR that is never automerged, and the @opencode/* packages move as one set. Schedule, limits, labels, grouping, automerge and the major and 0.x rules all come from the shared preset.",
   "extends": [
-    "github>srobroek/ci-workflows//renovate/default"
+    "github>sjors-agentic/ci-workflows//renovate/default"
   ],
   "packageRules": [
     {
