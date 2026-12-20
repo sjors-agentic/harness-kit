@@ -1,6 +1,7 @@
-# Bespoke CI: semantic-release publishes through npm trusted publishing, and the trusted publisher on npmjs.com names this file; no shared release block fits; owner sjors.
-# harness-kit's own release: semantic-release tags vX.Y.Z and publishes to npm through trusted publishing (OIDC).
-# No NPM_TOKEN. The trusted publisher on npmjs.com names this file: publish.yml.
+# Managed CI: do not edit job logic here. Change parameters, or the shared workflows in srobroek/ci-workflows.
+# harness-kit's own release: semantic-release tags vX.Y.Z, writes the changelog and the version, and creates the
+# GitHub release, with its npm publish off. The shared publish-npm action then publishes the tagged package through
+# npm trusted publishing (OIDC). No NPM_TOKEN. The trusted publisher on npmjs.com names this file: publish.yml.
 # It stays off until the repository variable RELEASE_ENABLED is "true", which happens after the first manual publish.
 name: publish
 
@@ -42,3 +43,18 @@ jobs:
       - run: just release
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          HARNESS_KIT_NPM_PUBLISH: "false" # publish-npm below publishes
+      # semantic-release commits the version and tags that commit, so a release leaves HEAD on its tag.
+      - name: The tag this run released
+        id: released
+        run: |
+          set -euo pipefail
+          tag=$(git tag --points-at HEAD --list 'v[0-9]*' | head -n 1)
+          echo "tag=${tag}" | tee -a "$GITHUB_OUTPUT"
+      - if: ${{ steps.released.outputs.tag != '' }}
+        uses: srobroek/ci-workflows/actions/publish-npm@e2601ee30bda150d674c72f3210d7fdfb3098dbf # v1.6.0
+        with:
+          packages: .
+          tag: ${{ steps.released.outputs.tag }}
+          provenance: "true"
+          environment: none

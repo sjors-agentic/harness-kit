@@ -1,5 +1,6 @@
-// harness-kit's own release: tags vX.Y.Z, publishes to npm through trusted publishing (OIDC) and creates the GitHub release.
-// HARNESS_KIT_NPM_PUBLISH=false tags and releases without publishing, for the first release (npm needs a manual first publish).
+// harness-kit's own release: tags vX.Y.Z, writes the changelog and the version, and creates the GitHub release.
+// HARNESS_KIT_NPM_PUBLISH=false tags and releases without publishing. publish.yml sets it and publishes the tag
+// with srobroek/ci-workflows' publish-npm action; release-dry-run sets it too.
 export default {
   branches: ["main"],
   tagFormat: "v${version}",
