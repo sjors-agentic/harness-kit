@@ -98,7 +98,7 @@ const rules = preset.packageRules as Rule[]
 
 describe("renovate preset: the shared ci-workflows preset owns the common rules", () => {
   test("it extends the shared preset and nothing else", () => {
-    expect(preset.extends).toEqual(["github>srobroek/ci-workflows//renovate/default"])
+    expect(preset.extends).toEqual(["github>sjors-agentic/ci-workflows//renovate/default"])
   })
 
   test.each(["labels", "addLabels", "automerge", "vulnerabilityAlerts", "schedule", "timezone", "minimumReleaseAge", "lockFileMaintenance", "postUpdateOptions"])(

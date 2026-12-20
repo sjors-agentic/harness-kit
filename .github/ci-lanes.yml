@@ -1,5 +1,5 @@
 ---
-# Lanes for the shared plan job (srobroek/ci-workflows, docs/plan.md).
+# Lanes for the shared plan job (sjors-agentic/ci-workflows, docs/plan.md).
 # A lane name is a job id in .github/workflows/ci.yml.
 # lint takes the large pool class and the test jobs the small one, as the
 # organization render does. security and secrets stay hosted.

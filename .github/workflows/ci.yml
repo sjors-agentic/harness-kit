@@ -1,6 +1,6 @@
-# Managed CI: do not edit job logic here. Change parameters, or the shared workflows in srobroek/ci-workflows.
+# Managed CI: do not edit job logic here. Change parameters, or the shared workflows in sjors-agentic/ci-workflows.
 ---
-# Thin caller of srobroek/ci-workflows. It runs on pull requests, in the merge queue, on main, nightly and on
+# Thin caller of sjors-agentic/ci-workflows. It runs on pull requests, in the merge queue, on main, nightly and on
 # demand. The `plan` job (plan.yml, lanes in .github/ci-lanes.yml) decides which jobs run and
 # where: on a pull request a test job runs when its paths changed; every other run tests
 # everything. The shared workflows skip work themselves (supply-chain audits only the
@@ -8,7 +8,7 @@
 # "ci-gate / verdict". The `merge_group` trigger runs the same jobs on a merge queue's temporary
 # branch, so `merge-queue` is true.
 #
-# No heavy test tier: the suite takes about a minute (https://github.com/srobroek/ci-workflows/blob/main/docs/test-tiers.md).
+# No heavy test tier: the suite takes about a minute (https://github.com/sjors-agentic/ci-workflows/blob/main/docs/test-tiers.md).
 #
 # Routing is best-effort: plan.yml picks the org's self-hosted pool when it sees one idle
 # runner, and otherwise ubuntu-latest. A failed selector never blocks. The release stays in
@@ -42,7 +42,7 @@ jobs:
     if: ${{ github.event.pull_request.draft != true }}
     permissions:
       contents: read
-    uses: srobroek/ci-workflows/.github/workflows/plan.yml@8aeb68ea667aff69bbf8be6d42bab298a31d6041 # v1.9.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/plan.yml@8aeb68ea667aff69bbf8be6d42bab298a31d6041 # v1.9.0
     with:
       merge-queue: "true"
       contracts: none
@@ -57,7 +57,7 @@ jobs:
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes).lint }}
     permissions:
       contents: read
-    uses: srobroek/ci-workflows/.github/workflows/lint.yml@8aeb68ea667aff69bbf8be6d42bab298a31d6041 # v1.9.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/lint.yml@8aeb68ea667aff69bbf8be6d42bab298a31d6041 # v1.9.0
     with:
       recipe: lint
       cache: true
@@ -70,7 +70,7 @@ jobs:
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes).test }}
     permissions:
       contents: read
-    uses: srobroek/ci-workflows/.github/workflows/test.yml@8aeb68ea667aff69bbf8be6d42bab298a31d6041 # v1.9.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/test.yml@8aeb68ea667aff69bbf8be6d42bab298a31d6041 # v1.9.0
     with:
       runner: bun
       setup: '{"tools": "bun node", "cache-save": "trusted"}'
@@ -85,7 +85,7 @@ jobs:
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes)['pack-check'] }}
     permissions:
       contents: read
-    uses: srobroek/ci-workflows/.github/workflows/test.yml@8aeb68ea667aff69bbf8be6d42bab298a31d6041 # v1.9.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/test.yml@8aeb68ea667aff69bbf8be6d42bab298a31d6041 # v1.9.0
     with:
       runner: custom
       command: just pack-check release-cli-check
@@ -101,7 +101,7 @@ jobs:
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes)['supply-chain'] }}
     permissions:
       contents: read
-    uses: srobroek/ci-workflows/.github/workflows/supply-chain.yml@8aeb68ea667aff69bbf8be6d42bab298a31d6041 # v1.9.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/supply-chain.yml@8aeb68ea667aff69bbf8be6d42bab298a31d6041 # v1.9.0
     with:
       # The advisories accepted until their expiry date are waived in osv-scanner.toml; any new one fails.
       sarif: false
@@ -114,7 +114,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: srobroek/ci-workflows/.github/workflows/security.yml@8aeb68ea667aff69bbf8be6d42bab298a31d6041 # v1.9.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/security.yml@8aeb68ea667aff69bbf8be6d42bab298a31d6041 # v1.9.0
     with:
       sarif: false
       cache: true
@@ -124,7 +124,7 @@ jobs:
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes).secrets }}
     permissions:
       contents: read
-    uses: srobroek/ci-workflows/.github/workflows/secrets-scan.yml@8aeb68ea667aff69bbf8be6d42bab298a31d6041 # v1.9.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/secrets-scan.yml@8aeb68ea667aff69bbf8be6d42bab298a31d6041 # v1.9.0
     with:
       sarif: false
 
@@ -134,7 +134,7 @@ jobs:
     if: ${{ always() }}
     needs: [plan, lint, test, pack-check, supply-chain, security, secrets]
     permissions: {}
-    uses: srobroek/ci-workflows/.github/workflows/ci-gate.yml@8aeb68ea667aff69bbf8be6d42bab298a31d6041 # v1.9.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/ci-gate.yml@8aeb68ea667aff69bbf8be6d42bab298a31d6041 # v1.9.0
     with:
       needs: ${{ toJSON(needs) }}
       plan: ${{ needs.plan.outputs.lanes }}
