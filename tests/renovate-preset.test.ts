@@ -87,6 +87,7 @@ type Rule = {
   matchUpdateTypes?: string[]
   matchPackageNames?: string[]
   matchCurrentVersion?: string
+  rangeStrategy?: string
   automerge?: boolean
   enabled?: boolean
   labels?: string[]
@@ -137,25 +138,27 @@ describe("renovate preset: the shared ci-workflows preset owns the common rules"
 })
 
 describe("renovate preset: the bun manager follows the npm rules", () => {
-  test("only the harness-kit group names managers, so every other rule covers bun and npm alike", () => {
+  test("only the two harness-kit rules name managers, so every other rule covers bun and npm alike", () => {
     const restricted = (preset.packageRules as (Rule & { matchManagers?: string[] })[]).filter((r) => r.matchManagers)
-    expect(restricted).toHaveLength(1)
-    expect(restricted[0]?.groupName).toBe("harness-kit")
-    expect(restricted[0]?.matchManagers).toEqual(expect.arrayContaining(["bun", "npm"]))
+    expect(restricted).toHaveLength(2)
+    expect(restricted.map((r) => r.groupName ?? r.rangeStrategy)).toEqual(["pin", "harness-kit"])
+    for (const rule of restricted) expect(rule.matchManagers).toEqual(expect.arrayContaining(["bun", "npm"]))
   })
 
-  test("rule order: group, opencode group, disabled host modules, never-automerge last", () => {
+  test("rule order: pin, group, opencode group, disabled host modules, never-automerge last", () => {
     const order = rules.map((r) =>
       r.groupName === "harness-kit"
         ? "harness-kit group"
-        : r.groupName === "opencode"
-          ? "opencode group"
-          : r.enabled === false
-            ? "disabled"
-            : r.automerge === false
-              ? "never automerge"
-              : "other",
+        : r.rangeStrategy === "pin"
+          ? "harness-kit pin"
+          : r.groupName === "opencode"
+            ? "opencode group"
+            : r.enabled === false
+              ? "disabled"
+              : r.automerge === false
+                ? "never automerge"
+                : "other",
     )
-    expect(order).toEqual(["harness-kit group", "opencode group", "disabled", "never automerge"])
+    expect(order).toEqual(["harness-kit pin", "harness-kit group", "opencode group", "disabled", "never automerge"])
   })
 })
