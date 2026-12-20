@@ -1,0 +1,34 @@
+---
+# Lanes for the shared plan job (srobroek/ci-workflows, docs/plan.md).
+# A lane name is a job id in .github/workflows/ci.yml.
+# lint takes the large pool class and the test jobs the small one, as the
+# organization render does. security and secrets stay hosted.
+lanes:
+  lint: {class: heavy}
+  # The reusable check.yml and release.yml are tested (tests/install-deps.test.ts, tests/release-config.test.ts),
+  # so a change to either runs the tests. Only docs, the nightly and PR-title callers, and renovate.json skip them.
+  test:
+    class: light
+    paths:
+      - "**"
+      - "!*.md"
+      - "!docs/**"
+      - "!LICENSE"
+      - "!renovate.json"
+      - "!.github/workflows/nightly.yml"
+      - "!.github/workflows/pr-title.yml"
+  # pack-check needs README.md in the tarball (scripts/pack-check.sh), so only CHANGELOG.md and AGENTS.md skip it.
+  pack-check:
+    class: light
+    paths:
+      - "**"
+      - "!CHANGELOG.md"
+      - "!AGENTS.md"
+      - "!docs/**"
+      - "!LICENSE"
+      - "!renovate.json"
+      - "!.github/workflows/nightly.yml"
+      - "!.github/workflows/pr-title.yml"
+  supply-chain: {class: light}
+  security: {class: hosted}
+  secrets: {class: hosted}

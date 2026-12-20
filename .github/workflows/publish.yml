@@ -1,3 +1,4 @@
+# Bespoke CI: semantic-release publishes through npm trusted publishing, and the trusted publisher on npmjs.com names this file; no shared release block fits; owner sjors.
 # harness-kit's own release: semantic-release tags vX.Y.Z and publishes to npm through trusted publishing (OIDC).
 # No NPM_TOKEN. The trusted publisher on npmjs.com names this file: publish.yml.
 # It stays off until the repository variable RELEASE_ENABLED is "true", which happens after the first manual publish.
@@ -19,11 +20,12 @@ jobs:
   publish:
     if: ${{ vars.RELEASE_ENABLED == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ">=26.13.0 <27"
           registry-url: "https://registry.npmjs.org"
@@ -32,6 +34,8 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: 2026.12.11
+          # Node comes from setup-node above; .mise.toml also pins node for ci.yml.
+          install_args: bun just
       # Trusted publishing needs npm 11.5.1 or later.
       - run: npm install --global npm@^11.15.0
       - run: just install test typecheck

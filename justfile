@@ -17,8 +17,15 @@ typecheck:
 pack-check:
     bun run pack-check
 
+# Starts the release CLI under this Node, without publishing credentials.
+release-cli-check:
+    bunx --no-install semantic-release --version
+
+# Install, then the type check. ci.yml's lint job runs this recipe.
+lint: install typecheck
+
 # Every check, without the install.
-check: test typecheck pack-check
+check: test typecheck pack-check release-cli-check
 
 # The CI gate.
 verify: install check
