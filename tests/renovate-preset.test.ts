@@ -86,6 +86,7 @@ describe("renovate preset: Markdown managers", () => {
 type Rule = {
   matchUpdateTypes?: string[]
   matchPackageNames?: string[]
+  matchCurrentVersion?: string
   automerge?: boolean
   enabled?: boolean
   labels?: string[]
@@ -99,7 +100,7 @@ describe("renovate preset: the shared ci-workflows preset owns the common rules"
     expect(preset.extends).toEqual(["github>srobroek/ci-workflows//renovate/default"])
   })
 
-  test.each(["labels", "addLabels", "automerge", "vulnerabilityAlerts", "schedule", "timezone", "minimumReleaseAge", "lockFileMaintenance"])(
+  test.each(["labels", "addLabels", "automerge", "vulnerabilityAlerts", "schedule", "timezone", "minimumReleaseAge", "lockFileMaintenance", "postUpdateOptions"])(
     "it does not repeat the shared preset's %s",
     (key) => {
       expect(preset).not.toHaveProperty(key)
@@ -118,6 +119,15 @@ describe("renovate preset: the shared ci-workflows preset owns the common rules"
     const last = [...rules].reverse().find((r) => r.automerge !== undefined)
     expect(last).toMatchObject({ automerge: false })
     expect(last?.matchPackageNames).toEqual(["@srobroek/harness-kit", "sjors-agentic/harness-kit", "srobroek/harness-kit", "@opencode/**"])
+  })
+
+  test("the @opencode/* group takes stable versions only, so a 0.x update keeps its own branch and labels", () => {
+    const rule = rules.find((r) => r.groupName === "opencode") as (Rule & { matchCurrentVersion?: string }) | undefined
+    const pattern = rule?.matchCurrentVersion
+    expect(pattern?.startsWith("!/")).toBe(true)
+    const re = new RegExp(pattern?.slice(2, -1) ?? "")
+    for (const zeroX of ["0.4.0", "v0.4.0", "^0.4.0", "0"]) expect(re.test(zeroX)).toBe(true)
+    for (const stable of ["1.0.0", "v1.2.3", "^10.0.0"]) expect(re.test(stable)).toBe(false)
   })
 
   test("the host modules are disabled, so the host catalog sets their versions", () => {

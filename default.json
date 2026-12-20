@@ -4,9 +4,6 @@
   "extends": [
     "github>srobroek/ci-workflows//renovate/default"
   ],
-  "postUpdateOptions": [
-    "gomodTidy"
-  ],
   "packageRules": [
     {
       "description": "The package pin, the workflow tags and the versions in Markdown share one version; one group keeps them equal.",
@@ -29,10 +26,11 @@
       "semanticCommitScope": "deps"
     },
     {
-      "description": "@opencode/* moves as one set.",
+      "description": "Stable @opencode/* updates move as one set. A 0.x update stays out of the group, as in the shared preset: a group takes its labels, approval and automerge policy from all its members.",
       "matchPackageNames": [
         "@opencode/**"
       ],
+      "matchCurrentVersion": "!/^[^0-9]*0(\\.|$)/",
       "groupName": "opencode"
     },
     {
