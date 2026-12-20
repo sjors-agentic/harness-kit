@@ -27,12 +27,14 @@ See the Layout section of `AGENTS.md`. Source is in `src/`, vendored runtime mod
 | `just test` | `bun run test` (`bun test`) |
 | `just typecheck` | `bun run typecheck` (`tsc`) |
 | `just pack-check` | `bun run pack-check`: packs the tarball, installs it with bun, runs the CLI |
-| `just check` | `test`, `typecheck`, `pack-check` |
+| `just lint` | `install`, then `typecheck`; `ci.yml` runs it as the lint job |
+| `just release-cli-check` | `bunx --no-install semantic-release --version`: starts the release CLI under this Node |
+| `just check` | `test`, `typecheck`, `pack-check`, `release-cli-check` |
 | `just verify` | `install`, then `check` |
 | `just release-dry-run` | `semantic-release --dry-run` on the current branch, with npm publishing off. Needs `GITHUB_TOKEN` |
 | `just release` | `semantic-release`; only `publish.yml` runs it |
 
-`just verify` is the CI gate, and `ci.yml` and `publish.yml` call `just` recipes, so a green `just verify` plus `bunx --no-install semantic-release --version` (the `release-cli-check` recipe, which starts the release CLI under Node 26.13 or later) predicts a green CI run. The `package.json` scripts (`test`, `typecheck`, `pack-check`) stay as the commands the recipes run. There is no build step and no linter, so there are no `build` or `lint` recipes.
+`just verify` is the CI gate, and `ci.yml` and `publish.yml` call `just` recipes, so a green `just verify` (which includes `release-cli-check`, the release CLI start under Node 26.13 or later) predicts a green CI run. The `package.json` scripts (`test`, `typecheck`, `pack-check`) stay as the commands the recipes run. There is no build step and no linter; `lint` is the type check.
 
 ## Consumers on either lockfile
 

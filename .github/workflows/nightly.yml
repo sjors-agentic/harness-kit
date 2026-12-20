@@ -26,9 +26,7 @@ jobs:
       contents: read
     uses: srobroek/ci-workflows/.github/workflows/supply-chain.yml@08e1912ec9695e8fc139aa4d7b4d8cf42a7259d4 # v1.5.1
     with:
-      # osv-scanner reports known advisories in bun.lock (tar and cross-spawn, pulled in by
-      # semantic-release). They are reported, not blocking, until the dependencies are updated.
-      report-only: osv-scanner
+      # The advisories accepted until their expiry date are waived in osv-scanner.toml; any new one fails.
       mode: full
       sarif: true
       cache: true
