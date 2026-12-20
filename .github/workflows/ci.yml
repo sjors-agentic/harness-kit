@@ -1,11 +1,12 @@
 # Managed CI: do not edit job logic here. Change parameters, or the shared workflows in srobroek/ci-workflows.
 ---
-# Thin caller of srobroek/ci-workflows. It runs on pull requests, on main, nightly and on
+# Thin caller of srobroek/ci-workflows. It runs on pull requests, in the merge queue, on main, nightly and on
 # demand. The `plan` job (plan.yml, lanes in .github/ci-lanes.yml) decides which jobs run and
 # where: on a pull request a test job runs when its paths changed; every other run tests
 # everything. The shared workflows skip work themselves (supply-chain audits only the
 # ecosystems whose lockfiles, manifests or workflows changed). The required status check is
-# "ci-gate / verdict". There is no merge queue, so `merge-queue` is false.
+# "ci-gate / verdict". The `merge_group` trigger runs the same jobs on a merge queue's temporary
+# branch, so `merge-queue` is true.
 #
 # No heavy test tier: the suite takes about a minute (https://github.com/srobroek/ci-workflows/blob/main/docs/test-tiers.md).
 #
@@ -20,6 +21,8 @@ name: ci
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  merge_group:
+    types: [checks_requested]
   push:
     branches: [main]
   # Nightly on main: a full run that also refreshes the caches.
@@ -41,7 +44,7 @@ jobs:
       contents: read
     uses: srobroek/ci-workflows/.github/workflows/plan.yml@08e1912ec9695e8fc139aa4d7b4d8cf42a7259d4 # v1.5.1
     with:
-      merge-queue: "false"
+      merge-queue: "true"
       contracts: none
       bot-login: ${{ vars.RELEASE_APP_BOT_LOGIN }}
       blacksmith-enabled: ${{ vars.BLACKSMITH_ENABLED }}
