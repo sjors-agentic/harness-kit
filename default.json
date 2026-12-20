@@ -1,32 +1,30 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Move the @srobroek/harness-kit package, the harness-kit reusable workflow refs and the versions quoted in Markdown together, as one PR. Automerge patch, digest and pin updates once CI passes; minor updates stay reviewed and major updates get their own labelled PR.",
+  "description": "The harness-kit rules on top of the shared ci-workflows preset: the package pin, the workflow tags and the versions quoted in Markdown move together as one PR that is never automerged, and the @opencode/* packages move as one set. Schedule, limits, labels, grouping, automerge and the major and 0.x rules all come from the shared preset.",
   "extends": [
-    "config:recommended",
-    "security:minimumReleaseAgeNpm"
+    "github>srobroek/ci-workflows//renovate/default"
   ],
-  "labels": [
-    "dependencies"
-  ],
-  "automerge": false,
-  "automergeType": "pr",
-  "platformAutomerge": false,
-  "ignoreTests": false,
-  "internalChecksFilter": "strict",
-  "postUpdateOptions": [
-    "gomodTidy"
-  ],
-  "vulnerabilityAlerts": {
-    "labels": [
-      "dependencies",
-      "security"
-    ],
-    "automerge": true,
-    "minimumReleaseAge": null
-  },
   "packageRules": [
     {
-      "description": "The package pin, the workflow tags and the versions in Markdown share one version; one group keeps them equal.",
+      "description": "The harness-kit package, workflow tags and Markdown versions are pinned to the tag, and their commits are chore(deps).",
+      "matchPackageNames": [
+        "@srobroek/harness-kit",
+        "sjors-agentic/harness-kit",
+        "srobroek/harness-kit"
+      ],
+      "rangeStrategy": "pin",
+      "pinDigests": false,
+      "semanticCommitType": "chore",
+      "semanticCommitScope": "deps",
+      "matchManagers": [
+        "bun",
+        "npm",
+        "github-actions",
+        "custom.regex"
+      ]
+    },
+    {
+      "description": "The package pin, the workflow tags and the versions in Markdown share one version; one group keeps them equal. Stable versions only: a 0.x update stays out of the group, as in the shared preset.",
       "matchManagers": [
         "bun",
         "npm",
@@ -38,46 +36,16 @@
         "sjors-agentic/harness-kit",
         "srobroek/harness-kit"
       ],
+      "matchCurrentVersion": "!/^[^0-9]*0(\\.|$)/",
       "groupName": "harness-kit",
-      "groupSlug": "harness-kit",
-      "rangeStrategy": "pin",
-      "pinDigests": false,
-      "semanticCommitType": "chore",
-      "semanticCommitScope": "deps"
+      "groupSlug": "harness-kit"
     },
     {
-      "description": "Automerge patch updates once CI passes. Not 0.x: a patch there can break.",
-      "matchUpdateTypes": [
-        "patch"
-      ],
-      "matchCurrentVersion": "!/^v?0(\\.|$)/",
-      "automerge": true
-    },
-    {
-      "description": "Automerge digest and pin updates once CI passes.",
-      "matchUpdateTypes": [
-        "digest",
-        "pin",
-        "pinDigest"
-      ],
-      "automerge": true
-    },
-    {
-      "description": "A major update opens its own PR, labelled, and is never automerged.",
-      "matchUpdateTypes": [
-        "major"
-      ],
-      "labels": [
-        "dependencies",
-        "major"
-      ],
-      "automerge": false
-    },
-    {
-      "description": "@opencode/* moves as one set.",
+      "description": "Stable @opencode/* updates move as one set. A 0.x update stays out of the group, as in the shared preset: a group takes its labels, approval and automerge policy from all its members.",
       "matchPackageNames": [
         "@opencode/**"
       ],
+      "matchCurrentVersion": "!/^[^0-9]*0(\\.|$)/",
       "groupName": "opencode"
     },
     {
@@ -89,7 +57,7 @@
       "enabled": false
     },
     {
-      "description": "Never automerge what is not a plain dependency bump: a harness-kit bump has to regenerate files, and @opencode/* has to move with the pinned host modules. Last, so it overrides the rules above.",
+      "description": "Never automerge what is not a plain dependency bump: a harness-kit bump has to regenerate files, and @opencode/* has to move with the pinned host modules. Last, so it overrides the shared preset's automerge rules.",
       "matchPackageNames": [
         "@srobroek/harness-kit",
         "sjors-agentic/harness-kit",
