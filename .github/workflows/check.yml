@@ -1,3 +1,4 @@
+# Bespoke CI: a reusable workflow that other repos call (sjors-agentic/harness-plugins and more), part of this package's interface, so it stays as published; owner sjors.
 # Reusable: install (bun.lock: bun install --frozen-lockfile, otherwise npm ci), harness-kit check, bun test, tsc.
 #   jobs:
 #     check:

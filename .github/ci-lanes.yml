@@ -1,0 +1,26 @@
+---
+# Lanes for the shared plan job (srobroek/ci-workflows, docs/plan.md).
+# A lane name is a job id in .github/workflows/ci.yml.
+# lint takes the large pool class and the test jobs the small one, as the
+# organization render does. security and secrets stay hosted.
+lanes:
+  lint: {class: heavy}
+  test:
+    class: light
+    paths: &code-paths
+      - "**"
+      - "!*.md"
+      - "!docs/**"
+      - "!LICENSE"
+      - "!renovate.json"
+      - "!.github/workflows/nightly.yml"
+      - "!.github/workflows/pr-title.yml"
+      - "!.github/workflows/publish.yml"
+      - "!.github/workflows/check.yml"
+      - "!.github/workflows/release.yml"
+  pack-check:
+    class: light
+    paths: *code-paths
+  supply-chain: {class: light}
+  security: {class: hosted}
+  secrets: {class: hosted}
