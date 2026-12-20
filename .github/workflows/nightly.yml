@@ -24,7 +24,7 @@ jobs:
   supply-chain:
     permissions:
       contents: read
-    uses: srobroek/ci-workflows/.github/workflows/supply-chain.yml@08e1912ec9695e8fc139aa4d7b4d8cf42a7259d4 # v1.5.1
+    uses: srobroek/ci-workflows/.github/workflows/supply-chain.yml@8aeb68ea667aff69bbf8be6d42bab298a31d6041 # v1.9.0
     with:
       # The advisories accepted until their expiry date are waived in osv-scanner.toml; any new one fails.
       mode: full
@@ -35,7 +35,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: srobroek/ci-workflows/.github/workflows/security.yml@08e1912ec9695e8fc139aa4d7b4d8cf42a7259d4 # v1.5.1
+    uses: srobroek/ci-workflows/.github/workflows/security.yml@8aeb68ea667aff69bbf8be6d42bab298a31d6041 # v1.9.0
     with:
       sarif: true
       cache: true
@@ -43,7 +43,7 @@ jobs:
   secrets:
     permissions:
       contents: read
-    uses: srobroek/ci-workflows/.github/workflows/secrets-scan.yml@08e1912ec9695e8fc139aa4d7b4d8cf42a7259d4 # v1.5.1
+    uses: srobroek/ci-workflows/.github/workflows/secrets-scan.yml@8aeb68ea667aff69bbf8be6d42bab298a31d6041 # v1.9.0
     with:
       sarif: true
 
@@ -52,7 +52,7 @@ jobs:
       contents: read
       security-events: write
       actions: read
-    uses: srobroek/ci-workflows/.github/workflows/codeql.yml@08e1912ec9695e8fc139aa4d7b4d8cf42a7259d4 # v1.5.1
+    uses: srobroek/ci-workflows/.github/workflows/codeql.yml@8aeb68ea667aff69bbf8be6d42bab298a31d6041 # v1.9.0
     with:
       languages: '["actions", "javascript-typescript"]'
       cache: true
@@ -71,7 +71,7 @@ jobs:
       contents: read
       security-events: write
       actions: read
-    uses: srobroek/ci-workflows/.github/workflows/sarif-upload.yml@08e1912ec9695e8fc139aa4d7b4d8cf42a7259d4 # v1.5.1
+    uses: srobroek/ci-workflows/.github/workflows/sarif-upload.yml@8aeb68ea667aff69bbf8be6d42bab298a31d6041 # v1.9.0
     with:
       artifact-name: ${{ matrix.artifact }}
       category-prefix: ${{ matrix.category }}

@@ -18,4 +18,4 @@ jobs:
   pr-title:
     if: ${{ github.event.pull_request.draft != true }}
     permissions: {}
-    uses: srobroek/ci-workflows/.github/workflows/pr-title.yml@08e1912ec9695e8fc139aa4d7b4d8cf42a7259d4 # v1.5.1
+    uses: srobroek/ci-workflows/.github/workflows/pr-title.yml@8aeb68ea667aff69bbf8be6d42bab298a31d6041 # v1.9.0
