@@ -1,5 +1,4 @@
 ---
-
 name: srobroek-package-investigate
 description: Before adding or changing a dependency, vet the package and prefer the package-manager CLI.
 condition: ["(?!)"]

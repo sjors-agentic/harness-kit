@@ -24,44 +24,35 @@ bun must be on `PATH`, because the `harness-kit` bin has a bun shebang. `bun ins
 
 ```json
 {
-	"marketplace": {
-		"name": "my-plugins",
-		"description": "Agent plugins for OpenCode, Claude Code and OMP.",
-		"owner": { "name": "Your Name" }
-	},
-	"harnesses": ["opencode", "claude", "omp"],
-	"commonDirs": ["skills", "rules"],
-	"kinds": [
-		"skills",
-		"agents",
-		"commands",
-		"rules",
-		"hooks",
-		"tools",
-		"extensions",
-		"mcp"
-	],
-	"claude": { "strict": true }
+  "marketplace": {
+    "name": "my-plugins",
+    "description": "Agent plugins for OpenCode, Claude Code and OMP.",
+    "owner": { "name": "Your Name" }
+  },
+  "harnesses": ["opencode", "claude", "omp"],
+  "commonDirs": ["skills", "rules"],
+  "kinds": ["skills", "agents", "commands", "rules", "hooks", "tools", "extensions", "mcp"],
+  "claude": { "strict": true }
 }
 ```
 
-| Key                                               | Default                                          | Meaning                                                                                                                                                                                                |
-| ------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `marketplace.name`, `.description`, `.owner.name` | required                                         | Written to the Claude and OMP marketplace files.                                                                                                                                                       |
-| `harnesses`                                       | all four                                         | Harnesses the repo targets. A plugin may list only these. Claude and OMP each get a marketplace file; OpenCode and pi have none.                                                                       |
-| `commonDirs`                                      | `skills`, `rules`                                | Directories under `plugins/<name>/common/` copied into each harness tree. Add `templates`, `scripts` or `formulas` as needed.                                                                          |
-| `kinds`                                           | the eight kinds without `templates` and `styles` | Rows of the inventory tables and keys of `inventory.json`. Any of `skills agents commands rules templates styles hooks tools extensions mcp`.                                                          |
-| `sharedDir`                                       | `shared`                                         | Repo-level directory of items that several plugins take; see "Shared items".                                                                                                                           |
-| `pluginKey`                                       | `agent-plugins`                                  | Key in each plugin's `package.json` that holds its settings.                                                                                                                                           |
-| `ompScope`                                        | `@agent-plugins`                                 | npm scope of the generated OMP package name.                                                                                                                                                           |
-| `piScope`                                         | `@agent-plugins`                                 | npm scope of the generated pi package name.                                                                                                                                                            |
-| `piPrefix`                                        | `""`                                             | Put before the plugin name in the pi package name: `"pi-"` gives `<piScope>/pi-<name>`. Lowercase letters, digits, `.`, `_` and `-`, starting with a letter or digit. A plugin's `piName` replaces it. |
-| `generatedBy`                                     | `harness-kit build`                              | Names the generator in the note at the top of generated Markdown.                                                                                                                                      |
-| `claude.strict`                                   | `true`                                           | `validate-claude` passes `--strict` to `claude plugin validate`.                                                                                                                                       |
-| `claude.author`, `claude.license`                 | none                                             | Written to a Claude manifest whose `package.json` sets no `author` or `license`. `claude.author` also takes a `url`.                                                                                   |
-| `claude.homepage`, `claude.repository`            | none                                             | `http(s)` URLs written to every Claude manifest and Claude marketplace entry. A plugin's own `claude` settings override them.                                                                          |
-| `omp.packageType`                                 | none                                             | `"module"` or `"commonjs"`: adds `type` to the generated OMP `package.json`.                                                                                                                           |
-| `pi.publish`                                      | `false`                                          | `true` makes each generated pi `package.json` ready for npm. See "Publishing pi packages to npm".                                                                                                      |
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `marketplace.name`, `.description`, `.owner.name` | required | Written to the Claude and OMP marketplace files. |
+| `harnesses` | all four | Harnesses the repo targets. A plugin may list only these. Claude and OMP each get a marketplace file; OpenCode and pi have none. |
+| `commonDirs` | `skills`, `rules` | Directories under `plugins/<name>/common/` copied into each harness tree. Add `templates`, `scripts` or `formulas` as needed. |
+| `kinds` | the eight kinds without `templates` and `styles` | Rows of the inventory tables and keys of `inventory.json`. Any of `skills agents commands rules templates styles hooks tools extensions mcp`. |
+| `sharedDir` | `shared` | Repo-level directory of items that several plugins take; see "Shared items". |
+| `pluginKey` | `agent-plugins` | Key in each plugin's `package.json` that holds its settings. |
+| `ompScope` | `@agent-plugins` | npm scope of the generated OMP package name. |
+| `piScope` | `@agent-plugins` | npm scope of the generated pi package name. |
+| `piPrefix` | `""` | Put before the plugin name in the pi package name: `"pi-"` gives `<piScope>/pi-<name>`. Lowercase letters, digits, `.`, `_` and `-`, starting with a letter or digit. A plugin's `piName` replaces it. |
+| `generatedBy` | `harness-kit build` | Names the generator in the note at the top of generated Markdown. |
+| `claude.strict` | `true` | `validate-claude` passes `--strict` to `claude plugin validate`. |
+| `claude.author`, `claude.license` | none | Written to a Claude manifest whose `package.json` sets no `author` or `license`. `claude.author` also takes a `url`. |
+| `claude.homepage`, `claude.repository` | none | `http(s)` URLs written to every Claude manifest and Claude marketplace entry. A plugin's own `claude` settings override them. |
+| `omp.packageType` | none | `"module"` or `"commonjs"`: adds `type` to the generated OMP `package.json`. |
+| `pi.publish` | `false` | `true` makes each generated pi `package.json` ready for npm. See "Publishing pi packages to npm". |
 
 ### MCP servers
 
@@ -69,19 +60,12 @@ Declare shared MCP servers in `plugins/<name>/common/.mcp.json`:
 
 ```json
 {
-	"mcpServers": {
-		"docs": { "command": "docs-mcp" },
-		"context7": {
-			"command": "context7-mcp",
-			"optionalHeaders": { "x-apikey": "CONTEXT7_API_KEY" }
-		},
-		"private": {
-			"command": "private-mcp",
-			"env": { "API_KEY": "${API_KEY}" },
-			"requiredEnv": ["API_KEY"]
-		},
-		"disabled": { "command": "optional-mcp", "enabled": false }
-	}
+  "mcpServers": {
+    "docs": { "command": "docs-mcp" },
+    "context7": { "command": "context7-mcp", "optionalHeaders": { "x-apikey": "CONTEXT7_API_KEY" } },
+    "private": { "command": "private-mcp", "env": { "API_KEY": "${API_KEY}" }, "requiredEnv": ["API_KEY"] },
+    "disabled": { "command": "optional-mcp", "enabled": false }
+  }
 }
 ```
 
@@ -132,13 +116,13 @@ An item names a file without its extension (`agents/x`) or a directory (`skills/
 - **OpenCode:** registering the same agent name twice normally lets the last plugin loaded win. The vendored `agents` module avoids that: `registerAgents(ctx.agent, loadAgentFiles(root))` skips an agent another plugin already registered and logs one debug line (`console.debug`, or the `debug` option). The first plugin loaded wins, so a version skew between the two copies is the same on every start.
 - **OpenCode, owner-wins:** when one plugin owns the agent and another ships a fallback copy, the owner's copy should win in either load order. `registerAgents` takes these options:
 
-  | Option           | Side     | Meaning                                                                                                                                                                                                                                                                                                                           |
-  | ---------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | `owners`         | fallback | Agent id to the owner plugin's name, such as `{ researcher: "agent-researcher" }`. Ids not listed behave as in the default mode.                                                                                                                                                                                                  |
-  | `plugin`         | fallback | The host's `ctx.plugin`. The fallback skips its copy when `plugin.list` reports the owner, or when the id already exists. Without `plugin`, or when `list` fails or takes longer than `listTimeoutMs` (default 2000), the owner counts as not installed.                                                                          |
-  | `pluginMatch`    | fallback | How an owner name matches a `plugin.list` entry: `idPrefix` (the entry's `id` equals `idPrefix + name`) and `packagePrefixes` (a package target or local path has `name` or `prefix + name` as a whole segment, ended by the end of the string or one of `@ / # : .`, so `name-extra` does not match). Both default to no prefix. |
-  | `role: "owner"`  | owner    | Replaces an existing copy whose prompt equals its own: permissions and model are dropped, and so is the `fallbackHeader` request header if set. Any other existing agent is layered over: `apply` gets `created = false`, and the default `apply` fills only missing fields.                                                      |
-  | `fallbackHeader` | owner    | Name of the request header that marks a model fallback, such as `x-opencode-model-fallback` in opencode-plugins. Default: none.                                                                                                                                                                                                   |
+  | Option | Side | Meaning |
+  | --- | --- | --- |
+  | `owners` | fallback | Agent id to the owner plugin's name, such as `{ researcher: "agent-researcher" }`. Ids not listed behave as in the default mode. |
+  | `plugin` | fallback | The host's `ctx.plugin`. The fallback skips its copy when `plugin.list` reports the owner, or when the id already exists. Without `plugin`, or when `list` fails or takes longer than `listTimeoutMs` (default 2000), the owner counts as not installed. |
+  | `pluginMatch` | fallback | How an owner name matches a `plugin.list` entry: `idPrefix` (the entry's `id` equals `idPrefix + name`) and `packagePrefixes` (a package target or local path has `name` or `prefix + name` as a whole segment, ended by the end of the string or one of `@ / # : .`, so `name-extra` does not match). Both default to no prefix. |
+  | `role: "owner"` | owner | Replaces an existing copy whose prompt equals its own: permissions and model are dropped, and so is the `fallbackHeader` request header if set. Any other existing agent is layered over: `apply` gets `created = false`, and the default `apply` fills only missing fields. |
+  | `fallbackHeader` | owner | Name of the request header that marks a model fallback, such as `x-opencode-model-fallback` in opencode-plugins. Default: none. |
 
   `apply(draft, file, created)` also shapes agents from outside, for example opencode-plugins' `shapeAgent`. `debug` is a function or a host logger with a `debug` method. The result carries `skipped` and, for an owner, `replaced`.
 
@@ -148,14 +132,14 @@ An item names a file without its extension (`agents/x`) or a directory (`skills/
 
 Several plugins carry the same runtime code. harness-kit ships it as small modules without dependencies and copies them into a plugin's harness trees. A plugin opts in with `runtime` in its `agent-plugins` key: `true` for every module of its harnesses, or a list.
 
-| Module               | Harness  | Provides                                                                                                                                                                                                             |
-| -------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `frontmatter`        | opencode | `isRecord`, `parseFrontmatter`                                                                                                                                                                                       |
-| `content`            | opencode | `loadSkills`, `loadRules`, `loadPrompt`, `resolveOptions`, `renderTemplate`, `setupContent`: registers `skills/`, `rules/` and `templates/` with the host. Needs `frontmatter`.                                      |
-| `agents`             | opencode | `loadAgentFiles`, `registerAgents`, `listsPlugin`, `listPlugins`: registers `agents/*.md`, skipping an agent another plugin already registered, or in owner-wins mode keeping the owner's copy. Needs `frontmatter`. |
-| `session`            | opencode | `createRootResolver`, `rootOf`: resolve a session to its root session                                                                                                                                                |
-| `render`             | claude   | `render.mjs`, a SessionStart hook: `node "${CLAUDE_PLUGIN_ROOT}/_kit/render.mjs" <template>` prints `templates/<template>.md` with the options filled in                                                             |
-| `template-extension` | omp      | `templateExtension(name)`: an extension that appends the rendered `templates/<name>.md` to the system prompt, with options from `<name>.json` in the OMP agent directory                                             |
+| Module | Harness | Provides |
+| --- | --- | --- |
+| `frontmatter` | opencode | `isRecord`, `parseFrontmatter` |
+| `content` | opencode | `loadSkills`, `loadRules`, `loadPrompt`, `resolveOptions`, `renderTemplate`, `setupContent`: registers `skills/`, `rules/` and `templates/` with the host. Needs `frontmatter`. |
+| `agents` | opencode | `loadAgentFiles`, `registerAgents`, `listsPlugin`, `listPlugins`: registers `agents/*.md`, skipping an agent another plugin already registered, or in owner-wins mode keeping the owner's copy. Needs `frontmatter`. |
+| `session` | opencode | `createRootResolver`, `rootOf`: resolve a session to its root session |
+| `render` | claude | `render.mjs`, a SessionStart hook: `node "${CLAUDE_PLUGIN_ROOT}/_kit/render.mjs" <template>` prints `templates/<template>.md` with the options filled in |
+| `template-extension` | omp | `templateExtension(name)`: an extension that appends the rendered `templates/<name>.md` to the system prompt, with options from `<name>.json` in the OMP agent directory |
 
 `harness-kit build` writes the modules to `<harness>/_kit/` as generated files with a `// Generated by …` header. `build --check` catches edits and leftovers, and dropping `runtime` removes the directory. The installed plugin imports only its own copy: nothing loads harness-kit at runtime, and no harness imports another harness's module. A plugin without `runtime` produces the same output as before. Do not list `_kit` in `commonDirs`.
 
@@ -177,15 +161,15 @@ A plugin declares the external CLIs it needs once, in its `agent-plugins` key, a
 ]
 ```
 
-| Field          | Default  | Meaning                                                                                              |
-| -------------- | -------- | ---------------------------------------------------------------------------------------------------- |
-| `bin`          | required | The command name, without a path.                                                                    |
-| `for`          | required | One line on what the plugin uses the tool for. The notice shows it.                                  |
-| `required`     | `false`  | The plugin's gates need the tool to work.                                                            |
-| `install.mise` | none     | A mise tool; the hint shows `mise use -g <mise>`.                                                    |
-| `install.url`  | none     | An http(s) page with install instructions.                                                           |
-| `install.npm`  | none     | `<package>@<range>` of an npm package that provides the bin; see "Prerequisites and npm publishing". |
-| `version`      | none     | A semver range, such as `>=1.3.0`, `^2.1` or `>=1.2 <2`, checked against `<bin> --version`.          |
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `bin` | required | The command name, without a path. |
+| `for` | required | One line on what the plugin uses the tool for. The notice shows it. |
+| `required` | `false` | The plugin's gates need the tool to work. |
+| `install.mise` | none | A mise tool; the hint shows `mise use -g <mise>`. |
+| `install.url` | none | An http(s) page with install instructions. |
+| `install.npm` | none | `<package>@<range>` of an npm package that provides the bin; see "Prerequisites and npm publishing". |
+| `version` | none | A semver range, such as `>=1.3.0`, `^2.1` or `>=1.2 <2`, checked against `<bin> --version`. |
 
 `install` needs `mise`, `url` or both. A range uses numbers only. It takes these forms:
 
@@ -214,17 +198,13 @@ A session with a UI gets the notice as a warning through `ctx.ui.notify`. A sess
 A gate extension calls `missingRequired()` and fails closed when it returns anything. It imports the helpers from its own tree's copy, here from `pi/extensions/gate.ts`:
 
 ```ts
-import { missingRequired, prereqMessage } from "../_kit/prereqs.ts";
+import { missingRequired, prereqMessage } from "../_kit/prereqs.ts"
 
 export default function gate(pi) {
-	pi.on("tool_call", () => {
-		const missing = missingRequired();
-		if (missing.length > 0)
-			return {
-				block: true,
-				reason: missing.map((bin) => prereqMessage(bin)).join("\n"),
-			};
-	});
+  pi.on("tool_call", () => {
+    const missing = missingRequired()
+    if (missing.length > 0) return { block: true, reason: missing.map((bin) => prereqMessage(bin)).join("\n") }
+  })
 }
 ```
 
@@ -251,13 +231,13 @@ An agent package's prompts may refer to skills that other pi packages ship. Some
 ]
 ```
 
-| Field      | Default         | Meaning                                                                                                                                                                                                                      |
-| ---------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `package`  | required        | The npm name of the pi package, scoped or not. Not one that pi supplies, and not the plugin's own.                                                                                                                           |
-| `for`      | required        | One line on what the plugin uses it for.                                                                                                                                                                                     |
-| `required` | `false`         | The plugin's gates need the package to work.                                                                                                                                                                                 |
-| `range`    | `*`             | The semver range of the package in a published `peerDependencies`.                                                                                                                                                           |
-| `source`   | `npm:<package>` | The pi source to install it from, `npm:` or `git:`, such as `git:github.com/owner/repo`. The install hint and the "Works with" table name it, and a settings entry equal to it, or to it plus `@<ref>`, counts as installed. |
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `package` | required | The npm name of the pi package, scoped or not. Not one that pi supplies, and not the plugin's own. |
+| `for` | required | One line on what the plugin uses it for. |
+| `required` | `false` | The plugin's gates need the package to work. |
+| `range` | `*` | The semver range of the package in a published `peerDependencies`. |
+| `source` | `npm:<package>` | The pi source to install it from, `npm:` or `git:`, such as `git:github.com/owner/repo`. The install hint and the "Works with" table name it, and a settings entry equal to it, or to it plus `@<ref>`, counts as installed. |
 
 The pi tree uses the list in three places. OpenCode, Claude and OMP trees do not, because they install no pi packages:
 
@@ -271,12 +251,12 @@ The pi tree uses the list in three places. OpenCode, Claude and OMP trees do not
 
 - `package.json` holds the pi package name, the plugin's version and description, and the `pi-package` keyword. The name is `<piScope>/<piName>`, or `<piScope>/<piPrefix><plugin name>` when the plugin sets no `piName`. Its `pi` key lists only what the tree ships, because an explicit manifest turns off pi's conventional directories:
 
-  | Key                | Lists                                                                                                                                                                   | When                                                                                                                          |
-  | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-  | `extensions`       | `./extensions/<file>` for each `.ts` or `.js` module, then `./_kit/rules.ts`, then `./_kit/prereqs.ts`; `[]` when the tree ships none of these, no skill and no command | the tree has extension modules, rules or prerequisites, or none of the keys `extensions`, `skills` and `prompts` would appear |
-  | `skills`           | `./skills`                                                                                                                                                              | `skills/` holds a skill                                                                                                       |
-  | `prompts`          | `./commands`                                                                                                                                                            | `commands/` holds Markdown: pi loads commands as prompt templates                                                             |
-  | `subagents.agents` | `./agents`                                                                                                                                                              | `agents/` holds an agent, for [pi-subagents](https://github.com/nicobailon/pi-subagents/blob/main/docs/agents.md)             |
+  | Key | Lists | When |
+  | --- | --- | --- |
+  | `extensions` | `./extensions/<file>` for each `.ts` or `.js` module, then `./_kit/rules.ts`, then `./_kit/prereqs.ts`; `[]` when the tree ships none of these, no skill and no command | the tree has extension modules, rules or prerequisites, or none of the keys `extensions`, `skills` and `prompts` would appear |
+  | `skills` | `./skills` | `skills/` holds a skill |
+  | `prompts` | `./commands` | `commands/` holds Markdown: pi loads commands as prompt templates |
+  | `subagents.agents` | `./agents` | `agents/` holds an agent, for [pi-subagents](https://github.com/nicobailon/pi-subagents/blob/main/docs/agents.md) |
 
   pi loads a package whose manifest lists none of `extensions`, `skills`, `prompts` and `themes` as one extension at the package root, and fails to start. So a package of agents only gets `"extensions": []`.
 
@@ -286,12 +266,12 @@ The pi tree uses the list in three places. OpenCode, Claude and OMP trees do not
 - Rules with `globs`: `globs` is a glob, a comma-separated string or a list. A glob matches the path as given, absolute, relative to the cwd or by base name. A rule with `globs` and no trigger reaches the model once per session. The loader appends it to the result of the first `read`, `edit` or `write` call whose path matches. A `globs` rule never enters the system prompt: its index line names it and its globs, and its body arrives with the matching file. OMP goes less far: there, `globs` on such a rule only label its index line. A call that a triggered rule blocks gets no result, so the `globs` rule waits for the retry. An `alwaysApply` rule is in the prompt in full and ignores its `globs`.
 - Triggered rules: the loader also enforces OMP's trigger front matter. `condition` is a regex or a list of them, and a leading `(?i)`, `(?m)` or `(?s)` becomes a flag. `scope` is a string, a comma-separated string or a list. `interruptMode` decides whether a rule blocks. Each rule fires at most once per session, and keeps its index line:
 
-  | Scope                                                                    | Tested against                                                                                                            | `always`, `tool-only` or no `interruptMode`                                                         | `never` or `prose-only`                |
-  | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------- |
-  | `tool:bash`                                                              | the command, and the call's JSON arguments                                                                                | blocks the first matching call, with the rule's name and body as the reason; the model can retry it | appends the rule to that call's result |
-  | `tool:edit`, `tool:write`, `tool:read`, each with an optional `(<glob>)` | the new text, the content or the path; a glob must match the path as given, absolute, relative to the cwd or by base name | same as above                                                                                       | same as above                          |
-  | `tool`                                                                   | all four tools                                                                                                            | same as above                                                                                       | same as above                          |
-  | `text`, `thinking`                                                       | the streamed reply or reasoning                                                                                           | sends the rule as a steering message                                                                | the same                               |
+  | Scope | Tested against | `always`, `tool-only` or no `interruptMode` | `never` or `prose-only` |
+  | --- | --- | --- | --- |
+  | `tool:bash` | the command, and the call's JSON arguments | blocks the first matching call, with the rule's name and body as the reason; the model can retry it | appends the rule to that call's result |
+  | `tool:edit`, `tool:write`, `tool:read`, each with an optional `(<glob>)` | the new text, the content or the path; a glob must match the path as given, absolute, relative to the cwd or by base name | same as above | same as above |
+  | `tool` | all four tools | same as above | same as above |
+  | `text`, `thinking` | the streamed reply or reasoning | sends the rule as a steering message | the same |
 
   No `scope` means `text` and every tool. A prose rule steers without aborting: pi delivers a steering message after the current turn's tool calls, and aborting would return it to the editor instead. Tools that pi lacks, such as `tool:eval`, are skipped. As in OMP, `globs` on a triggered rule gate every match on the call's path. Such a rule then fires on `read`, `edit` and `write` calls only, and its `text` and `thinking` scopes are dropped. A rule left with no scope, or with only the never-matching `(?!)`, stays in the index only. A rule with an invalid regex or glob does too, and pi's stderr gets one warning for it. A missing `interruptMode` means `always`, as in OMP, so a rule file behaves the same in both harnesses.
 
@@ -329,15 +309,15 @@ harness-kit check
 harness-kit update [--check]
 ```
 
-| Command           | What it does                                                                                                                                                                                                                                                                                                                                                                                     | Exit                           |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
-| `build`           | Writes every generated file and removes stale files in `commonDirs`.                                                                                                                                                                                                                                                                                                                             | 0, or 2 on an error            |
-| `build --check`   | Lists stale files without writing.                                                                                                                                                                                                                                                                                                                                                               | 1 when stale                   |
-| `stamp`           | Sets a plugin's version, then regenerates. `--git-add` stages the generated files outside `plugins/`. For a release `prepareCmd`.                                                                                                                                                                                                                                                                | 2 on a bad version             |
-| `validate-claude` | Runs `claude plugin validate` on each Claude tree, then on the marketplace. The `claude` CLI comes from `node_modules/.bin`, then `PATH`; install `@anthropic-ai/claude-code`.                                                                                                                                                                                                                   | 1 when rejected                |
-| `validate-pi`     | Checks each pi package without running pi. "The pi target" lists the checks.                                                                                                                                                                                                                                                                                                                     | 1 on a problem                 |
-| `check`           | `build --check`, then `validate-claude` and `validate-pi`. Warns when a workflow tag differs from the package pin (below).                                                                                                                                                                                                                                                                       | 1 on any failure               |
-| `update`          | Reads the pin in `package.json` and the newest version (`bun info @srobroek/harness-kit version`, or `npm view` when the repo has only `package-lock.json`). If newer, runs `bun add --exact` (`npm install --save-exact` for npm; with `--dev` or `--optional` to match the field), then the new release's `build`. Prints `old -> new` or `up to date`. Never commits. `--check` only reports. | 1 with `--check` when outdated |
+| Command | What it does | Exit |
+| --- | --- | --- |
+| `build` | Writes every generated file and removes stale files in `commonDirs`. | 0, or 2 on an error |
+| `build --check` | Lists stale files without writing. | 1 when stale |
+| `stamp` | Sets a plugin's version, then regenerates. `--git-add` stages the generated files outside `plugins/`. For a release `prepareCmd`. | 2 on a bad version |
+| `validate-claude` | Runs `claude plugin validate` on each Claude tree, then on the marketplace. The `claude` CLI comes from `node_modules/.bin`, then `PATH`; install `@anthropic-ai/claude-code`. | 1 when rejected |
+| `validate-pi` | Checks each pi package without running pi. "The pi target" lists the checks. | 1 on a problem |
+| `check` | `build --check`, then `validate-claude` and `validate-pi`. Warns when a workflow tag differs from the package pin (below). | 1 on any failure |
+| `update` | Reads the pin in `package.json` and the newest version (`bun info @srobroek/harness-kit version`, or `npm view` when the repo has only `package-lock.json`). If newer, runs `bun add --exact` (`npm install --save-exact` for npm; with `--dev` or `--optional` to match the field), then the new release's `build`. Prints `old -> new` or `up to date`. Never commits. `--check` only reports. | 1 with `--check` when outdated |
 
 The library exports `readPlugins`, `render`, `drift`, `write`, `stampVersion`, `loadConfig`, `resolveConfig` and `validatePi` for tests. Each takes the resolved config as its last argument. `piPackageProblems(dir)` returns the `validate-pi` findings for one package directory, and `prerequisiteProblems(dir, plugin)` the prerequisite findings, against a plugin from `readPlugins`.
 
@@ -411,16 +391,16 @@ A repo can publish each plugin's pi tree as an npm package, installed with `pi i
 
 `build` then adds these fields to every generated pi `package.json`:
 
-| Field                  | Value                                                                                                                                                                                                                                                       |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `license`              | The plugin's `package.json` `license`, else the root `package.json` one. One of them is required.                                                                                                                                                           |
-| `repository`           | `{ "type": "git", "url": <root repository>, "directory": "plugins/<name>/pi" }`. The root `package.json` must have `repository`: a GitHub shorthand (`owner/repo`) or an https URL. npm provenance checks it against the repository that publishes.         |
-| `homepage`, `bugs`     | Copied from the root `package.json` when it has them.                                                                                                                                                                                                       |
-| `files`                | Every top-level entry of the tree except `package.json`, `node_modules` and dot-entries: `extensions`, `_kit`, the `commonDirs` copies, `options.json`, `README.md`, `CHANGELOG.md` and `LICENSE`, as present. A file you put in the pi tree ships too.     |
-| `publishConfig`        | `{ "access": "public", "provenance": true }`                                                                                                                                                                                                                |
-| `dependencies`         | The package and range of each prerequisite's `install.npm`, by name: `"repomix@^1.2.0"` gives `"repomix": "^1.2.0"`. Two ranges for one package, or a package that pi supplies, are errors.                                                                 |
-| `peerDependencies`     | `"*"` for each host package that the tree's own modules import: `@earendil-works/pi-agent-core`, `pi-ai`, `pi-coding-agent`, `pi-tui` and `typebox`. pi supplies them, so they are never in `dependencies`. Each companion, at its `range`. Sorted by name. |
-| `peerDependenciesMeta` | `{ "optional": true }` for each companion.                                                                                                                                                                                                                  |
+| Field | Value |
+| --- | --- |
+| `license` | The plugin's `package.json` `license`, else the root `package.json` one. One of them is required. |
+| `repository` | `{ "type": "git", "url": <root repository>, "directory": "plugins/<name>/pi" }`. The root `package.json` must have `repository`: a GitHub shorthand (`owner/repo`) or an https URL. npm provenance checks it against the repository that publishes. |
+| `homepage`, `bugs` | Copied from the root `package.json` when it has them. |
+| `files` | Every top-level entry of the tree except `package.json`, `node_modules` and dot-entries: `extensions`, `_kit`, the `commonDirs` copies, `options.json`, `README.md`, `CHANGELOG.md` and `LICENSE`, as present. A file you put in the pi tree ships too. |
+| `publishConfig` | `{ "access": "public", "provenance": true }` |
+| `dependencies` | The package and range of each prerequisite's `install.npm`, by name: `"repomix@^1.2.0"` gives `"repomix": "^1.2.0"`. Two ranges for one package, or a package that pi supplies, are errors. |
+| `peerDependencies` | `"*"` for each host package that the tree's own modules import: `@earendil-works/pi-agent-core`, `pi-ai`, `pi-coding-agent`, `pi-tui` and `typebox`. pi supplies them, so they are never in `dependencies`. Each companion, at its `range`. Sorted by name. |
+| `peerDependenciesMeta` | `{ "optional": true }` for each companion. |
 
 The tree also gets copies of the plugin's `README.md` and `CHANGELOG.md` and of the repo's `LICENSE`, when they exist. pi shows a package's `CHANGELOG.md` after an update. `build --check` catches a stale copy. A copy whose source goes away is removed. Turning `pi.publish` off leaves the copies in place; delete them by hand. The generated `package.json` has no `private`, and `dependencies` only from npm prerequisites.
 
@@ -428,18 +408,14 @@ Releases publish through npm trusted publishing (OIDC), with the npm CLI and no 
 
 ```js
 // release.config.mjs
-export default releaseConfig({
-	forge: ["@semantic-release/github"],
-	publishPi: true,
-});
+export default releaseConfig({ forge: ["@semantic-release/github"], publishPi: true })
 ```
 
 ```yaml
-release:
-  uses: sjors-agentic/harness-kit/.github/workflows/release.yml@vX.Y.Z
-  with: { npm-publish: true }
-  permissions:
-    { contents: write, issues: write, pull-requests: write, id-token: write }
+  release:
+    uses: sjors-agentic/harness-kit/.github/workflows/release.yml@vX.Y.Z
+    with: { npm-publish: true }
+    permissions: { contents: write, issues: write, pull-requests: write, id-token: write }
 ```
 
 `publishPi` adds `publishCmd` to the preset's `@semantic-release/exec` step: `npm publish ./pi --provenance --access public`, run in each released plugin's directory. A plugin without a pi tree publishes nothing. semantic-release runs the publish step after every prepare step, so after the stamp and the pushed release commit.
@@ -488,10 +464,10 @@ The workflow rules must let the `schedule` source through, and every other job m
 workflow:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_PIPELINE_SOURCE == "schedule" # lets the deps-bump pipeline start
+    - if: $CI_PIPELINE_SOURCE == "schedule"          # lets the deps-bump pipeline start
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
-check-job: # every existing job
+check-job:                                           # every existing job
   rules:
     - if: $CI_PIPELINE_SOURCE != "schedule"
 

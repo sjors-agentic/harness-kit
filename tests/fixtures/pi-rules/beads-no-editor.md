@@ -1,8 +1,7 @@
 ---
-
 name: beads-no-editor
 description: Fires when a session is about to run `bd edit`, which opens $EDITOR and hangs a non-interactive agent session.
-condition: ["^\\s*(?:[A-Z_][A-Z0-9_]_=\\S_\\s+)*(?:sudo\\s+)?bd(?:\\s+-C\\s+\\S+|\\s+--directory\\s+\\S+)?\\s+edit\\b(?!\\s+(?:--help|-h)\\b)"]
+condition: ["^\\s*(?:[A-Z_][A-Z0-9_]*=\\S*\\s+)*(?:sudo\\s+)?bd(?:\\s+-C\\s+\\S+|\\s+--directory\\s+\\S+)?\\s+edit\\b(?!\\s+(?:--help|-h)\\b)"]
 scope: ["tool:bash", "tool:eval"]
 interruptMode: always
 ---

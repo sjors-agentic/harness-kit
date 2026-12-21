@@ -1,7 +1,5 @@
 {
-	"hooks": {
-		"SessionStart": [
-			{ "hooks": [{ "type": "command", "command": "echo rules" }] }
-		]
-	}
+  "hooks": {
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "echo rules" }] }]
+  }
 }

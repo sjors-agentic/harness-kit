@@ -1,5 +1,4 @@
 ---
-
 name: beads-contention-retry
 description: Treat embedded-store contention messages as contention, not failure, and retry the same command. Also governs how a failed remote sync is retried.
 condition: ["a maintenance operation is running on this workspace: retry when it completes", "other bd commands are using this workspace: wait for them to finish and retry", "lock busy: held by another process", "lock already held by another process", "workspace gate busy"]

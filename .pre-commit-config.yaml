@@ -73,4 +73,5 @@ repos:
     hooks:
       - id: biome-check
         # the repo has no biome.json and its CI lint runs tsc only, so biome would rewrite about 57 source files (7k lines); bead TODO-bead
-        exclude: ^(src|tests|runtime|scripts|templates)/.*\.(ts|js|mjs)$|^(\.releaserc\.mjs|release\.config\.js)$
+        # biome also rewrites Markdown (changing fixtures that tests read) and re-indents package.json; bead TODO-bead
+        exclude: ^(src|tests|runtime|scripts|templates)/.*\.(ts|js|mjs)$|^(\.releaserc\.mjs|release\.config\.js)$|\.md$|^tests/fixtures/|(^|/)package\.json$

@@ -1,5 +1,4 @@
 ---
-
 name: Demo
 description: Fixture output style.
 ---
