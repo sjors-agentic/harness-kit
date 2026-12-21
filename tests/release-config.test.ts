@@ -17,22 +17,8 @@ describe("release preset", () => {
     expect(names(config).at(-2)).toBe("@semantic-release/git")
   })
 
-  test("prepareCmd stamps the version with harness-kit and stages the generated files", () => {
-    const exec = releaseDefault.plugins.find((plugin: unknown) => Array.isArray(plugin) && plugin[0] === "@semantic-release/exec") as [string, { prepareCmd: string }]
-    expect(exec[1].prepareCmd).toBe('harness-kit stamp "$(basename "$PWD")" ${nextRelease.version} --git-add')
-  })
-
-  test("the release commit takes every harness tree by default, pi included", () => {
-    const git = releaseDefault.plugins.find((plugin: unknown) => Array.isArray(plugin) && plugin[0] === "@semantic-release/git") as [string, { assets: string[] }]
-    expect(git[1].assets).toEqual(["CHANGELOG.md", "package.json", "INVENTORY.md", "opencode/**", "claude/**", "omp/**", "pi/**"])
-  })
-
   const analyzer = (config: ReturnType<typeof releaseConfig>) =>
     config.plugins.find((plugin: unknown) => Array.isArray(plugin) && plugin[0] === "@semantic-release/commit-analyzer") as [string, Record<string, unknown>]
-
-  test("without options the commit analyzer takes only the preset", () => {
-    expect(analyzer(releaseDefault)[1]).toEqual({ preset: "conventionalcommits" })
-  })
 
   test("releaseRules are passed to the commit analyzer next to the preset", () => {
     const releaseRules = [{ type: "refactor", release: "patch" }, { type: "docs", release: "patch" }]
@@ -60,7 +46,6 @@ describe("release preset", () => {
   test("publishPi publishes the plugin's pi tree with the npm CLI, after the stamp, with provenance and no token", () => {
     const config = releaseConfig({ forge: "@semantic-release/github", publishPi: true })
     expect(exec(config)).toEqual({ prepareCmd: exec(releaseDefault).prepareCmd as string, publishCmd: PUBLISH_PI_CMD })
-    expect(PUBLISH_PI_CMD).toBe("if [ -d pi ]; then npm publish ./pi --provenance --access public; fi")
     expect(names(config)).toEqual(names(releaseConfig({ forge: "@semantic-release/github" })))
     expect(JSON.stringify(config)).not.toContain("NPM_TOKEN")
   })

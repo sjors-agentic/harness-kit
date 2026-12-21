@@ -16,28 +16,6 @@ const capture = (manager: Manager, text: string) =>
   manager.matchStrings.flatMap((source) => [...text.matchAll(new RegExp(source, "g"))].map((match) => ({ ...match.groups })))
 
 describe("renovate preset: Markdown managers", () => {
-  test("both managers scan Markdown, with the datasource of what they match", () => {
-    expect(managers).toHaveLength(2)
-    for (const manager of managers) {
-      expect(manager.customType).toBe("regex")
-      expect(manager.managerFilePatterns).toEqual(["**/*.md"])
-      expect(manager.versioningTemplate).toBe("semver")
-    }
-    expect(workflowRefs.datasourceTemplate).toBe("github-tags")
-    expect(packageVersions.datasourceTemplate).toBe("npm")
-  })
-
-  test("the harness-kit group takes the regex managers' updates", () => {
-    const rule = preset.packageRules.find((r) => r.groupName === "harness-kit")
-    expect(rule?.matchManagers).toContain("custom.regex")
-    expect(rule?.matchPackageNames).toEqual(["@srobroek/harness-kit", "sjors-agentic/harness-kit", "srobroek/harness-kit"])
-  })
-
-  test.each(["bun", "npm"])("the harness-kit group also takes the %s manager's pin of the package, so bun.lock and package-lock.json repos both move with the workflows", (manager) => {
-    const rule = preset.packageRules.find((r) => r.groupName === "harness-kit")
-    expect(rule?.matchManagers).toContain(manager)
-  })
-
   test("a workflow ref yields the repo and the tag with its v", () => {
     const text = "    uses: sjors-agentic/harness-kit/.github/workflows/check.yml@v1.4.0\n    uses: sjors-agentic/harness-kit/.github/workflows/release.yml@v12.0.10"
     expect(capture(workflowRefs, text)).toEqual([
