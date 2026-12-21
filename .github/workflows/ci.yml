@@ -10,9 +10,11 @@
 #
 # No heavy test tier: the suite takes about a minute (https://github.com/sjors-agentic/ci-workflows/blob/main/docs/test-tiers.md).
 #
-# Routing is best-effort: plan.yml picks the org's self-hosted pool when it sees one idle
-# runner, and otherwise ubuntu-latest. A failed selector never blocks. The release stays in
-# publish.yml, which has its own trigger and trusted publisher.
+# The repository is public, so every job runs on ubuntu-latest and routes nothing. The
+# release stays in publish.yml, which has its own trigger and trusted publisher.
+#
+# A merge group forces test and pack-check even when only docs changed (force in
+# .github/ci-lanes.yml), so the queue always runs the packed-consumer and release-CLI checks.
 #
 # Caches: setup-ci inside the shared test workflow owns them. Only trusted runs save (main and
 # the nightly run); pull requests and manual runs restore only.
@@ -42,27 +44,23 @@ jobs:
     if: ${{ github.event.pull_request.draft != true }}
     permissions:
       contents: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/plan.yml@51c40a2dbe3460dab1a023b5551ab0dbb2f9285b # v1.9.1
+    uses: sjors-agentic/ci-workflows/.github/workflows/plan.yml@0308ae804508bd405d77868001da64adb1812953 # v3.0.0
     with:
       merge-queue: "true"
       contracts: none
       bot-login: ${{ vars.RELEASE_APP_BOT_LOGIN }}
-      blacksmith-enabled: ${{ vars.BLACKSMITH_ENABLED }}
-    secrets:
-      RUNNER_SELECT_APP_KEY: ${{ secrets.RUNNER_SELECT_APP_KEY }}
 
-  # Install, then `tsc` (the `lint` recipe in the justfile).
+  # Hooks (prek), then the `check` task in Taskfile.yml: frozen install and `tsc`.
   lint:
     needs: plan
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes).lint }}
     permissions:
       contents: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/lint.yml@51c40a2dbe3460dab1a023b5551ab0dbb2f9285b # v1.9.1
+    uses: sjors-agentic/ci-workflows/.github/workflows/lint.yml@0308ae804508bd405d77868001da64adb1812953 # v3.0.0
     with:
-      recipe: lint
+      task: check
       cache: true
       timeout-minutes: 15
-      runs-on: ${{ needs.plan.outputs.runs-on-heavy }}
 
   # bun test.
   test:
@@ -70,43 +68,38 @@ jobs:
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes).test }}
     permissions:
       contents: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/test.yml@51c40a2dbe3460dab1a023b5551ab0dbb2f9285b # v1.9.1
+    uses: sjors-agentic/ci-workflows/.github/workflows/test.yml@0308ae804508bd405d77868001da64adb1812953 # v3.0.0
     with:
       runner: bun
       setup: '{"tools": "bun node", "cache-save": "trusted"}'
       timeout-minutes: 20
-      pool-timeout-minutes: 20
-      runs-on: ${{ needs.plan.outputs.runs-on-light }}
 
   # The self-check: pack the tarball, install it with bun and run the CLI, then start the
-  # release CLI under this Node without publishing credentials (just pack-check release-cli-check).
+  # release CLI under this Node without publishing credentials (task pack-check release-cli-check).
   pack-check:
     needs: plan
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes)['pack-check'] }}
     permissions:
       contents: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/test.yml@51c40a2dbe3460dab1a023b5551ab0dbb2f9285b # v1.9.1
+    uses: sjors-agentic/ci-workflows/.github/workflows/test.yml@0308ae804508bd405d77868001da64adb1812953 # v3.0.0
     with:
       runner: custom
-      command: just pack-check release-cli-check
+      command: task pack-check release-cli-check
       name: pack-check
       junit: "off"
-      setup: '{"tools": "bun node just", "cache-save": "trusted"}'
+      setup: '{"tools": "bun node task", "cache-save": "trusted"}'
       timeout-minutes: 20
-      pool-timeout-minutes: 20
-      runs-on: ${{ needs.plan.outputs.runs-on-light }}
 
   supply-chain:
     needs: plan
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes)['supply-chain'] }}
     permissions:
       contents: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/supply-chain.yml@51c40a2dbe3460dab1a023b5551ab0dbb2f9285b # v1.9.1
+    uses: sjors-agentic/ci-workflows/.github/workflows/supply-chain.yml@0308ae804508bd405d77868001da64adb1812953 # v3.0.0
     with:
       # The advisories accepted until their expiry date are waived in osv-scanner.toml; any new one fails.
       sarif: false
       cache: true
-      runs-on: ${{ needs.plan.outputs.runs-on-light }}
 
   security:
     needs: plan
@@ -114,7 +107,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/security.yml@51c40a2dbe3460dab1a023b5551ab0dbb2f9285b # v1.9.1
+    uses: sjors-agentic/ci-workflows/.github/workflows/security.yml@0308ae804508bd405d77868001da64adb1812953 # v3.0.0
     with:
       sarif: false
       cache: true
@@ -124,17 +117,17 @@ jobs:
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes).secrets }}
     permissions:
       contents: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/secrets-scan.yml@51c40a2dbe3460dab1a023b5551ab0dbb2f9285b # v1.9.1
+    uses: sjors-agentic/ci-workflows/.github/workflows/secrets-scan.yml@0308ae804508bd405d77868001da64adb1812953 # v3.0.0
     with:
       sarif: false
 
   # The only required check. It fails on a draft, and unless every job above succeeded or
-  # the plan left it out. It needs `plan` only, never a selector: routing is advisory.
+  # the plan left it out.
   ci-gate:
     if: ${{ always() }}
     needs: [plan, lint, test, pack-check, supply-chain, security, secrets]
     permissions: {}
-    uses: sjors-agentic/ci-workflows/.github/workflows/ci-gate.yml@51c40a2dbe3460dab1a023b5551ab0dbb2f9285b # v1.9.1
+    uses: sjors-agentic/ci-workflows/.github/workflows/ci-gate.yml@0308ae804508bd405d77868001da64adb1812953 # v3.0.0
     with:
       needs: ${{ toJSON(needs) }}
       plan: ${{ needs.plan.outputs.lanes }}

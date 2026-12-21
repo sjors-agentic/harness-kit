@@ -20,7 +20,7 @@ Stack, toolchain versions, commands and approved departures: [docs/engineering.m
 
 ## Commands
 
-- `bun install --frozen-lockfile`, then `bun test` and `bunx tsc`. `just` wraps every script; `just verify` is the CI gate, and CI calls `just` recipes. `.mise.toml` pins bun and just. `just release-dry-run` previews the next version.
+- `bun install --frozen-lockfile`, then `bun test` and `bunx tsc`. `Taskfile.yml` wraps every script; `task verify` is the CI gate, and CI calls its tasks. `.mise.toml` pins bun, task and just (`publish.yml` still calls the `justfile`). `task release-dry-run` previews the next version.
 - `bun run pack-check`: packs the tarball, installs it with `bun install` and runs the CLI.
 
 ## Rules

@@ -8,8 +8,9 @@ This file describes how to build and check this repo. `AGENTS.md` holds the rule
 | --- | --- | --- |
 | bun | 1.4.5 | Runtime for the TypeScript source (no build step), package manager, test runner. Pinned in `.mise.toml`, `package.json` and the reusable workflows' `bun-version` input; keep them equal. |
 | TypeScript | 7.0.2 | Type check only (`tsc`, no emit). |
-| just | 1.58.0 | The task runner. It wraps every script. Pinned in `.mise.toml`. |
-| mise | 2026.11.10 | Installs bun, just and node from `.mise.toml`, locally and in `ci.yml` (through the shared workflows' setup-ci) and bun and just in `publish.yml` (`jdx/mise-action`, SHA-pinned). Its own version is the action's `version` input. |
+| Task | 3.55.0 | The task runner. It wraps every script, and its shared tasks come from ci-workflows at an exact tag (`Taskfile.yml`, `.taskrc.yml`). Pinned in `.mise.toml`. |
+| just | 1.59.0 | Only `publish.yml` still calls it (`justfile`), until the publisher moves to Task. Pinned in `.mise.toml`. |
+| mise | 2026.11.10 | Installs bun, task and node from `.mise.toml`, locally and in `ci.yml` (through the shared workflows' setup-ci) and bun and just in `publish.yml` (`jdx/mise-action`, SHA-pinned). Its own version is the action's `version` input. |
 | Node | 26.13 or later in the release workflows (`engines`: `>=24.10`) | Installed by mise from `.mise.toml` in `ci.yml`, and by `actions/setup-node` in `publish.yml`. It runs semantic-release, which needs 26.13 or later, and gives `publish.yml` its npm. `engines` is the floor for the published package, not the release runtime. |
 | semantic-release | 26.0.2 | Tags `vX.Y.Z`, writes the changelog, publishes. |
 
@@ -21,20 +22,18 @@ See the Layout section of `AGENTS.md`. Source is in `src/`, vendored runtime mod
 
 ## Commands
 
-| Recipe | Runs |
+| Task | Runs |
 | --- | --- |
-| `just install` | `bun install --frozen-lockfile` |
-| `just test` | `bun run test` (`bun test`) |
-| `just typecheck` | `bun run typecheck` (`tsc`) |
-| `just pack-check` | `bun run pack-check`: packs the tarball, installs it with bun, runs the CLI |
-| `just lint` | `install`, then `typecheck`; `ci.yml` runs it as the lint job |
-| `just release-cli-check` | `bunx --no-install semantic-release --version`: starts the release CLI under this Node |
-| `just check` | `test`, `typecheck`, `pack-check`, `release-cli-check` |
-| `just verify` | `install`, then `check` |
-| `just release-dry-run` | `semantic-release --dry-run` on the current branch, with npm publishing off. Needs `GITHUB_TOKEN` |
+| `task ts-install` | `bun install --frozen-lockfile` |
+| `task test` | the frozen install, then `bun test` |
+| `task check` | the frozen install, then `tsc`; `ci.yml`'s lint job runs it |
+| `task pack-check` | `bun run pack-check`: packs the tarball, installs it with bun, runs the CLI |
+| `task release-cli-check` | `bunx --no-install semantic-release --version`: starts the release CLI under this Node |
+| `task verify` | `check`, `test`, `pack-check`, `release-cli-check` |
+| `task release-dry-run` | `semantic-release --dry-run` on the current branch, with npm publishing off. Needs `GITHUB_TOKEN` |
 | `just release` | `semantic-release`; only `publish.yml` runs it |
 
-`just verify` is the CI gate, and `ci.yml` and `publish.yml` call `just` recipes, so a green `just verify` (which includes `release-cli-check`, the release CLI start under Node 26.13 or later) predicts a green CI run. The `package.json` scripts (`test`, `typecheck`, `pack-check`) stay as the commands the recipes run. There is no build step and no linter; `lint` is the type check.
+`task verify` is the CI gate, and `ci.yml` calls the `check`, `pack-check` and `release-cli-check` tasks, so a green `task verify` (which includes `release-cli-check`, the release CLI start under Node 26.13 or later) predicts a green CI run. `publish.yml` calls the `install`, `test`, `typecheck` and `release` recipes of the `justfile`. The `package.json` scripts (`test`, `typecheck`, `pack-check`) stay as the commands the tasks run. There is no build step and no linter; `check` is the type check.
 
 ## Consumers on either lockfile
 
