@@ -46,6 +46,7 @@ describe("release preset", () => {
   test("publishPi publishes the plugin's pi tree with the npm CLI, after the stamp, with provenance and no token", () => {
     const config = releaseConfig({ forge: "@semantic-release/github", publishPi: true })
     expect(exec(config)).toEqual({ prepareCmd: exec(releaseDefault).prepareCmd as string, publishCmd: PUBLISH_PI_CMD })
+    expect(PUBLISH_PI_CMD).toBe("if [ -d pi ]; then npm publish ./pi --provenance --access public; fi")
     expect(names(config)).toEqual(names(releaseConfig({ forge: "@semantic-release/github" })))
     expect(JSON.stringify(config)).not.toContain("NPM_TOKEN")
   })

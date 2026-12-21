@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test"
-import { readFileSync, writeFileSync } from "node:fs"
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import { compareVersions, type Exec, update } from "../src/update"
 import { cleanup, runCli, script, tempDir } from "./helpers"
@@ -128,16 +128,40 @@ describe("compareVersions", () => {
 })
 
 describe("harness-kit update (CLI, fake bun on PATH)", () => {
-  // The fake bun answers `info` with $FAKE_LATEST; `--check` never installs, so it needs nothing else.
+  // The fake bun answers `info` with $FAKE_LATEST, and `add` rewrites the pin and drops a fake harness-kit bin.
   function fakeProject(pinned: string) {
     const root = repo({ name: "consumer", devDependencies: { [NAME]: pinned } })
     writeFileSync(path.join(root, "harness-kit.json"), "{}")
     const bin = tempDir()
-    script(path.join(bin, "bun"), `case "$1" in
+    script(
+      path.join(bin, "bun"),
+      `case "$1" in
   info) echo "$FAKE_LATEST" ;;
-esac`)
-    return { root, env: { PATH: `${bin}:${process.env.PATH}`, FAKE_LATEST: "1.1.0" } }
+  add)
+    sed "s/\\"$FAKE_FROM\\"/\\"$FAKE_LATEST\\"/" package.json > package.json.new && mv package.json.new package.json
+    mkdir -p node_modules/.bin
+    printf '#!/bin/sh\\necho built "$@" > built.txt\\n' > node_modules/.bin/harness-kit
+    chmod +x node_modules/.bin/harness-kit ;;
+esac`,
+    )
+    return { root, env: { PATH: `${bin}:${process.env.PATH}`, FAKE_LATEST: "1.1.0", FAKE_FROM: pinned } }
   }
+
+  test("prints old -> new, pins the new version and rebuilds", () => {
+    const { root, env } = fakeProject("1.0.0")
+    const result = runCli(["update", "--root", root], { env })
+    expect(result.code).toBe(0)
+    expect(result.out).toContain("1.0.0 -> 1.1.0")
+    expect(JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")).devDependencies[NAME]).toBe("1.1.0")
+    expect(readFileSync(path.join(root, "built.txt"), "utf8")).toContain("build --root")
+  })
+
+  test("prints up to date and exits 0 when current", () => {
+    const { root, env } = fakeProject("1.1.0")
+    const result = runCli(["update", "--root", root], { env })
+    expect(result.code).toBe(0)
+    expect(result.out.trim()).toBe("up to date")
+  })
 
   test("--check exits 1 when outdated and changes nothing", () => {
     const { root, env } = fakeProject("1.0.0")
@@ -146,5 +170,10 @@ esac`)
     expect(result.code).toBe(1)
     expect(result.out).toContain("1.0.0 -> 1.1.0")
     expect(readFileSync(path.join(root, "package.json"), "utf8")).toBe(before)
+  })
+
+  test("--check exits 0 when current", () => {
+    const { root, env } = fakeProject("1.1.0")
+    expect(runCli(["update", "--check", "--root", root], { env }).code).toBe(0)
   })
 })
