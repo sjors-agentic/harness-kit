@@ -1,12 +1,7 @@
 {
-  "extends": "./tsconfig.base.json",
-  "compilerOptions": {
-    "allowJs": true
-  },
-  "include": [
-    "src",
-    "runtime",
-    "tests/*.ts",
-    "release.config.js"
-  ]
+	"extends": "./tsconfig.base.json",
+	"compilerOptions": {
+		"allowJs": true
+	},
+	"include": ["src", "runtime", "tests/*.ts", "release.config.js"]
 }

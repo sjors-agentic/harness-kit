@@ -4,7 +4,7 @@
 # because consumers run those files without this repo's scripts.
 set -eu
 if [ -f bun.lock ] || [ -f bun.lockb ]; then
-  bun install --frozen-lockfile
+	bun install --frozen-lockfile
 else
-  npm ci
+	npm ci
 fi
