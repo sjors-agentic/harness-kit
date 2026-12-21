@@ -35,6 +35,13 @@ const BD = {
 	},
 	version: ">=1.3.0",
 };
+const SLOW = {
+	bin: "slow",
+	for: "waiting",
+	required: true,
+	install: { url: "https://e.com/slow" },
+	version: ">=1",
+};
 const FROB = {
 	bin: "frobnicate-cli",
 	for: "frobnicating",
@@ -374,22 +381,26 @@ describe("the prerequisite check", () => {
 
 	test("a --version that outlasts the timeout is reported as not answering, not as unreadable", () => {
 		expect(VERSION_TIMEOUT_MS).toBe(10_000);
-		const slow = {
-			bin: "slow",
-			for: "waiting",
-			required: true,
-			install: { url: "https://e.com/slow" },
-			version: ">=1",
+		const finding: Finding = {
+			prerequisite: SLOW,
+			problem: "version",
+			timedOut: true,
+			timeoutMs: 300,
 		};
-		const tools = bins({ slow: "exec sleep 5" });
-		const manifest = { plugin: "demo", prerequisites: [slow] };
-		const started = Date.now();
-		const findings = check(manifest, "/", { PATH: tools }, 300);
-		expect(Date.now() - started).toBeLessThan(3000);
-		expect(findings).toHaveLength(1);
-		expect(describeFinding(findings[0] as Finding)).toBe(
+		expect(describeFinding(finding)).toBe(
 			"slow (required, for waiting): `slow --version` did not answer within 0.3 s (needs >=1); install: see https://e.com/slow",
 		);
+	});
+
+	test("a --version that never answers is killed at the timeout and reported as timed out", () => {
+		const tools = bins({ slow: "exec sleep 5" });
+		const manifest = { plugin: "demo", prerequisites: [SLOW] };
+		const started = Date.now();
+		const findings = check(manifest, "/", { PATH: tools }, 50);
+		expect(Date.now() - started).toBeLessThan(3000);
+		expect(findings).toEqual([
+			{ prerequisite: SLOW, problem: "version", timedOut: true, timeoutMs: 50 },
+		]);
 	});
 
 	test("missingRequired returns only the required tools that are unmet, and prereqMessage explains one", () => {

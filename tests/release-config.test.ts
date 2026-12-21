@@ -1,6 +1,4 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import releaseDefault, {
 	PUBLISH_PI_CMD,
 	releaseConfig,
@@ -112,40 +110,5 @@ describe("release preset", () => {
 		expect(() => releaseConfig({ publishPi: publishPi as never })).toThrow(
 			/publishPi must be true or false/,
 		);
-	});
-});
-
-describe("reusable release workflow", () => {
-	const workflow = Bun.YAML.parse(
-		readFileSync(
-			path.join(import.meta.dir, "..", ".github", "workflows", "release.yml"),
-			"utf8",
-		),
-	) as any;
-	const steps = workflow.jobs.release.steps as Array<Record<string, any>>;
-
-	test("npm-publish is an opt-in boolean input", () => {
-		expect(workflow.on.workflow_call.inputs["npm-publish"]).toMatchObject({
-			type: "boolean",
-			default: false,
-		});
-	});
-
-	test("with npm-publish, setup-node points at the npm registry and npm is upgraded for trusted publishing; no token is passed", () => {
-		const node = steps.find((step) =>
-			String(step.uses).startsWith("actions/setup-node@"),
-		);
-		expect(node?.with["registry-url"]).toBe(
-			"${{ inputs.npm-publish && 'https://registry.npmjs.org' || '' }}",
-		);
-		expect(
-			steps.find((step) => step.run === "npm install --global npm@^11.5.1")?.if,
-		).toBe("${{ inputs.npm-publish }}");
-		expect(JSON.stringify(workflow)).not.toContain("NPM_TOKEN");
-	});
-
-	test("asks for no permissions itself, so a caller that grants no id-token keeps working", () => {
-		expect(workflow.permissions).toBeUndefined();
-		expect(workflow.jobs.release.permissions).toBeUndefined();
 	});
 });

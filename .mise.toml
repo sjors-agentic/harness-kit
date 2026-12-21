@@ -1,7 +1,9 @@
 # Tool versions for local work and CI (jdx/mise-action reads this file; ci.yml's setup-ci and lint read it too).
+# just stays only for publish.yml, until the publisher moves to Task (see the justfile).
 # node is the 26 line that semantic-release needs (26.13 or later, see docs/engineering.md). publish.yml installs only
 # bun and just from here: actions/setup-node gives it Node and npm publishing.
 [tools]
 bun = "1.5.0"
 just = "1.59.0"
+task = "3.55.0"
 node = "26"

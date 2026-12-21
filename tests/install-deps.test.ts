@@ -5,11 +5,26 @@ import { cleanup, script, tempDir } from "./helpers";
 
 afterEach(cleanup);
 
-const SCRIPT = path.join(import.meta.dir, "..", "scripts", "install-deps.sh");
 const ROOT = path.join(import.meta.dir, "..");
+const SCRIPT = path.join(ROOT, "scripts", "install-deps.sh");
+
+/** The shell text of the install step of each published copy of the dispatch. check.yml and the GitLab template are copied or called without this repo's scripts, so each carries its own body. */
+const BODIES: Record<string, string> = {
+	"scripts/install-deps.sh": readFileSync(SCRIPT, "utf8"),
+	".github/workflows/check.yml": (
+		Bun.YAML.parse(
+			readFileSync(path.join(ROOT, ".github/workflows/check.yml"), "utf8"),
+		) as { jobs: { check: { steps: Array<{ name?: string; run?: string }> } } }
+	).jobs.check.steps.find((step) => step.name === "Install")?.run as string,
+	"templates/gitlab-deps-bump.yml": (
+		Bun.YAML.parse(
+			readFileSync(path.join(ROOT, "templates/gitlab-deps-bump.yml"), "utf8"),
+		) as { "deps-bump": { script: string[] } }
+	)["deps-bump"].script.find((line) => line.includes("bun install")) as string,
+};
 
 /** A repo with the given lockfiles, and a PATH whose bun and npm only record their arguments (and fail when asked to). */
-function run(lockfiles: string[], failing?: "bun" | "npm") {
+function run(body: string, lockfiles: string[], failing?: "bun" | "npm") {
 	const repo = tempDir();
 	for (const lockfile of lockfiles)
 		writeFileSync(path.join(repo, lockfile), "");
@@ -21,7 +36,7 @@ function run(lockfiles: string[], failing?: "bun" | "npm") {
 			`echo "${tool} $*" >> "${log}"\n${failing === tool ? "exit 7" : "exit 0"}`,
 		);
 	}
-	const result = Bun.spawnSync(["sh", SCRIPT], {
+	const result = Bun.spawnSync(["sh", "-c", body], {
 		cwd: repo,
 		env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
 		stdout: "pipe",
@@ -34,7 +49,7 @@ function run(lockfiles: string[], failing?: "bun" | "npm") {
 	return { code: result.exitCode, calls };
 }
 
-describe("scripts/install-deps.sh", () => {
+describe.each(Object.entries(BODIES))("%s install dispatch", (_file, body) => {
 	test.each([
 		["npm only", ["package-lock.json"], "npm ci"],
 		["bun.lock only", ["bun.lock"], "bun install --frozen-lockfile"],
@@ -46,34 +61,13 @@ describe("scripts/install-deps.sh", () => {
 		],
 		["no lockfile", [], "npm ci"],
 	])("%s runs exactly: %s", (_name, lockfiles, command) => {
-		expect(run(lockfiles)).toEqual({ code: 0, calls: [command] });
+		expect(run(body, lockfiles)).toEqual({ code: 0, calls: [command] });
 	});
 
 	test.each([
 		["bun", ["bun.lock"]],
 		["npm", ["package-lock.json"]],
 	] as const)("a failed %s install fails the step", (tool, lockfiles) => {
-		expect(run([...lockfiles], tool).code).toBe(7);
+		expect(run(body, [...lockfiles], tool).code).toBe(7);
 	});
-});
-
-// check.yml and the GitLab template are copied or called without this repo's scripts, so each embeds the script's body.
-describe("the install dispatch has one source", () => {
-	const body = readFileSync(SCRIPT, "utf8")
-		.split("\n")
-		.filter((line) => line.trim() !== "" && !line.startsWith("#"))
-		.map((line) => line.trim())
-		.join("\n");
-	const squash = (file: string) =>
-		readFileSync(path.join(ROOT, file), "utf8")
-			.split("\n")
-			.map((line) => line.trim())
-			.join("\n");
-
-	test.each([".github/workflows/check.yml", "templates/gitlab-deps-bump.yml"])(
-		"%s embeds the script body",
-		(file) => {
-			expect(squash(file)).toContain(body);
-		},
-	);
 });
