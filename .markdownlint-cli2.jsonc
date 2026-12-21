@@ -10,7 +10,7 @@
 		"MD024": { "siblings_only": true }
 	},
 	// release-please writes the changelog; the base.yaml top-level exclude skips it in the hook too.
-	// test fixtures are sample plugin files that need not start with a heading
+	// test fixtures are sample plugin files that need not start with a heading; bead TODO-bead: give the fixtures headings or a nested markdownlint config
 	"ignores": [
 		"tests/fixtures/**",
 		"CHANGELOG.md",

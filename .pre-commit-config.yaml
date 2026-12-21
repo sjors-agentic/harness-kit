@@ -3,18 +3,26 @@
 default_install_hook_types:
   - pre-commit
   - commit-msg
-exclude: (^|/)(CHANGELOG\.md|\.release-please-manifest\.json)$
+default_stages:
+  - pre-commit
+exclude: (^|/)(CHANGELOG\.md|\.release-please-manifest\.json|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|uv\.lock|poetry\.lock|Cargo\.lock|go\.sum)$
 repos:
   - repo: builtin
     hooks:
       - id: trailing-whitespace
         args:
           - --markdown-linebreak-ext=md
+        stages:
+          - pre-commit
       - id: end-of-file-fixer
+        stages:
+          - pre-commit
   - repo: https://github.com/crate-ci/typos
     rev: v1.53.0
     hooks:
       - id: typos
+        stages:
+          - pre-commit
         args:
           - --force-exclude
         exclude: (^|/)(testdata|vendor)/|\.(svg|map)$|\.min\.(js|css)$
@@ -68,10 +76,11 @@ repos:
     rev: v3.15.0-1
     hooks:
       - id: shfmt
+        stages:
+          - pre-commit
   - repo: https://github.com/biomejs/pre-commit
     rev: v2.6.11
     hooks:
       - id: biome-check
-        # the repo has no biome.json and its CI lint runs tsc only, so biome would rewrite about 57 source files (7k lines); bead TODO-bead
-        # biome also rewrites Markdown (changing fixtures that tests read) and re-indents package.json; bead TODO-bead
-        exclude: ^(src|tests|runtime|scripts|templates)/.*\.(ts|js|mjs)$|^(\.releaserc\.mjs|release\.config\.js)$|\.md$|^tests/fixtures/|(^|/)package\.json$
+        # biome also rewrites Markdown (changing fixtures that tests read) and re-indents package.json; bead TODO-bead: format Markdown fixtures and package.json with biome
+        exclude: ^(\.releaserc\.mjs|release\.config\.js)$|\.md$|^tests/fixtures/|(^|/)package\.json$
