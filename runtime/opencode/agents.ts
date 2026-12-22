@@ -41,13 +41,23 @@ export function loadAgentFiles(root: string): AgentFile[] {
 			const path = join(dir, file);
 			const frontmatter = parseFrontmatter(readFileSync(path, "utf8"));
 			const text = frontmatter ? frontmatter.body : readFileSync(path, "utf8");
-			return { id: basename(file, ".md"), path, field: (key: string) => frontmatter?.field(key), system: text.trim() };
+			return {
+				id: basename(file, ".md"),
+				path,
+				field: (key: string) => frontmatter?.field(key),
+				system: text.trim(),
+			};
 		});
 }
 
 /** The slice of `ctx.agent` this module uses. */
 interface AgentHost {
-	transform(change: (editor: { get(id: string): unknown; update(id: string, change: (draft: any) => void): void }) => void): Promise<{ dispose: () => Promise<void> }>;
+	transform(
+		change: (editor: {
+			get(id: string): unknown;
+			update(id: string, change: (draft: any) => void): void;
+		}) => void,
+	): Promise<{ dispose: () => Promise<void> }>;
 }
 
 /** How a `plugin.list` entry is matched to an owner plugin name. Both default to "no prefix". */
@@ -64,7 +74,8 @@ export interface PluginHost {
 }
 
 /** A debug sink: a function, or a host logger with a `debug` method. */
-export type DebugSink = ((line: string) => void) | { debug(line: string): void };
+export type DebugSink =
+	((line: string) => void) | { debug(line: string): void };
 
 export interface RegisterOptions {
 	/**
@@ -92,10 +103,14 @@ export interface RegisterOptions {
 /** `plugin.list` during setup must not hold up startup; a slow answer counts as "not installed". */
 export const PLUGIN_LIST_TIMEOUT_MS = 2000;
 
-const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const escapeRegExp = (text: string) =>
+	text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** The `plugin.list` result, or undefined when it fails or takes longer than `ms`. */
-export async function listPlugins(plugin: PluginHost, ms = PLUGIN_LIST_TIMEOUT_MS): Promise<unknown> {
+export async function listPlugins(
+	plugin: PluginHost,
+	ms = PLUGIN_LIST_TIMEOUT_MS,
+): Promise<unknown> {
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const timeout = new Promise<undefined>((resolve) => {
 		timer = setTimeout(() => resolve(undefined), ms);
@@ -110,22 +125,38 @@ export async function listPlugins(plugin: PluginHost, ms = PLUGIN_LIST_TIMEOUT_M
 }
 
 /** Whether a `plugin.list` result (a `{ data }` envelope or an array) includes plugin `name`, by id, package target or local path. */
-export function listsPlugin(listed: unknown, name: string, match: PluginMatch = {}): boolean {
-	const entries = Array.isArray(listed) ? listed : (listed as { data?: unknown } | undefined)?.data;
+export function listsPlugin(
+	listed: unknown,
+	name: string,
+	match: PluginMatch = {},
+): boolean {
+	const entries = Array.isArray(listed)
+		? listed
+		: (listed as { data?: unknown } | undefined)?.data;
 	if (!Array.isArray(entries)) return false;
 	const prefixes = (match.packagePrefixes ?? []).map(escapeRegExp).join("|");
-	const target = new RegExp(`(^|[/:@])${prefixes ? `(?:${prefixes})?` : ""}${escapeRegExp(name)}(?=$|[@/#:.])`);
-	const names = (value: unknown) => typeof value === "string" && target.test(value);
-	return (entries as { id?: unknown; source?: { target?: unknown; path?: unknown } }[]).some(
-		(entry) => entry?.id === `${match.idPrefix ?? ""}${name}` || names(entry?.source?.target) || names(entry?.source?.path),
+	const target = new RegExp(
+		`(^|[/:@])${prefixes ? `(?:${prefixes})?` : ""}${escapeRegExp(name)}(?=$|[@/#:.])`,
+	);
+	const names = (value: unknown) =>
+		typeof value === "string" && target.test(value);
+	return (
+		entries as { id?: unknown; source?: { target?: unknown; path?: unknown } }[]
+	).some(
+		(entry) =>
+			entry?.id === `${match.idPrefix ?? ""}${name}` ||
+			names(entry?.source?.target) ||
+			names(entry?.source?.path),
 	);
 }
 
 const defaultApply = (draft: any, file: AgentFile, created: boolean) => {
 	const description = file.field("description");
 	const mode = file.field("mode");
-	if (description !== undefined && (created || draft.description === undefined)) draft.description = description;
-	if (mode !== undefined && (created || draft.mode === undefined)) draft.mode = mode;
+	if (description !== undefined && (created || draft.description === undefined))
+		draft.description = description;
+	if (mode !== undefined && (created || draft.mode === undefined))
+		draft.mode = mode;
 	if (created || draft.system === undefined) draft.system = file.system;
 };
 
@@ -133,7 +164,10 @@ const defaultApply = (draft: any, file: AgentFile, created: boolean) => {
 function resetCopy(draft: any, fallbackHeader: string | undefined) {
 	if (draft.permissions !== undefined) draft.permissions = [];
 	delete draft.model;
-	if (fallbackHeader !== undefined && draft.request?.headers?.[fallbackHeader] !== undefined) {
+	if (
+		fallbackHeader !== undefined &&
+		draft.request?.headers?.[fallbackHeader] !== undefined
+	) {
 		const { [fallbackHeader]: _dropped, ...headers } = draft.request.headers;
 		draft.request = { ...draft.request, headers };
 	}
@@ -143,10 +177,15 @@ function resetCopy(draft: any, fallbackHeader: string | undefined) {
  * Registers the agents of `files`. Returns the registration to dispose, the ids it skipped, and (owner side) the
  * ids whose fallback copy it replaced.
  */
-export async function registerAgents(agent: AgentHost, files: AgentFile[], options: RegisterOptions = {}) {
+export async function registerAgents(
+	agent: AgentHost,
+	files: AgentFile[],
+	options: RegisterOptions = {},
+) {
 	const apply = options.apply ?? defaultApply;
 	const sink = options.debug ?? ((line: string) => console.debug(line));
-	const debug = typeof sink === "function" ? sink : (line: string) => sink.debug(line);
+	const debug =
+		typeof sink === "function" ? sink : (line: string) => sink.debug(line);
 	const owner = options.role === "owner";
 	const owners = options.owners ?? {};
 	const skipped: string[] = [];
@@ -154,7 +193,8 @@ export async function registerAgents(agent: AgentHost, files: AgentFile[], optio
 	const installed = new Set<string>();
 	if (!owner && options.plugin && files.some((file) => file.id in owners)) {
 		const listed = await listPlugins(options.plugin, options.listTimeoutMs);
-		for (const [id, name] of Object.entries(owners)) if (listsPlugin(listed, name, options.pluginMatch)) installed.add(id);
+		for (const [id, name] of Object.entries(owners))
+			if (listsPlugin(listed, name, options.pluginMatch)) installed.add(id);
 	}
 	const registration = await agent.transform((editor) => {
 		for (const file of files) {
@@ -170,12 +210,16 @@ export async function registerAgents(agent: AgentHost, files: AgentFile[], optio
 			}
 			if (installed.has(file.id)) {
 				skipped.push(file.id);
-				debug(`agent "${file.id}" is owned by plugin "${owners[file.id]}", which is installed; skipping the copy in ${file.path}`);
+				debug(
+					`agent "${file.id}" is owned by plugin "${owners[file.id]}", which is installed; skipping the copy in ${file.path}`,
+				);
 				continue;
 			}
 			if (existing !== undefined) {
 				skipped.push(file.id);
-				debug(`agent "${file.id}" is already registered by another plugin; skipping the copy in ${file.path}`);
+				debug(
+					`agent "${file.id}" is already registered by another plugin; skipping the copy in ${file.path}`,
+				);
 				continue;
 			}
 			editor.update(file.id, (draft) => apply(draft, file, true));

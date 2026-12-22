@@ -1,5 +1,3 @@
 {
-  "packages": [
-    "npm:@srobroek/pi-lang-typescript"
-  ]
+	"packages": ["npm:@srobroek/pi-lang-typescript"]
 }

@@ -1,14 +1,11 @@
 ---
-# Lanes for the shared plan job (srobroek/ci-workflows, docs/plan.md).
+# Lanes for the shared plan job (sjors-agentic/ci-workflows, docs/plan.md).
 # A lane name is a job id in .github/workflows/ci.yml.
-# lint takes the large pool class and the test jobs the small one, as the
-# organization render does. security and secrets stay hosted.
 lanes:
-  lint: {class: heavy}
-  # The reusable check.yml and release.yml are tested (tests/install-deps.test.ts, tests/release-config.test.ts),
-  # so a change to either runs the tests. Only docs, the nightly and PR-title callers, and renovate.json skip them.
+  lint: {}
+  # The reusable check.yml is tested (tests/install-deps.test.ts), so a change to it runs the tests.
+  # Only docs, the nightly and PR-title callers, and renovate.json skip them.
   test:
-    class: light
     paths:
       - "**"
       - "!*.md"
@@ -19,7 +16,6 @@ lanes:
       - "!.github/workflows/pr-title.yml"
   # pack-check needs README.md in the tarball (scripts/pack-check.sh), so only CHANGELOG.md and AGENTS.md skip it.
   pack-check:
-    class: light
     paths:
       - "**"
       - "!CHANGELOG.md"
@@ -29,6 +25,14 @@ lanes:
       - "!renovate.json"
       - "!.github/workflows/nightly.yml"
       - "!.github/workflows/pr-title.yml"
-  supply-chain: {class: light}
-  security: {class: hosted}
-  secrets: {class: hosted}
+  supply-chain: {}
+  security: {}
+  secrets: {}
+# A pull request runs only the lanes whose paths changed. Every other event runs every lane; the
+# merge group also forces test and pack-check, so a docs-only group still runs the packed-consumer
+# and release-CLI checks. force replaces the default, so the other events are listed.
+force:
+  push: all
+  schedule: all
+  workflow_dispatch: all
+  merge_group: [test, pack-check]

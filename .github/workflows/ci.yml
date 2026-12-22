@@ -1,17 +1,20 @@
-# Managed CI: do not edit job logic here. Change parameters, or the shared workflows in srobroek/ci-workflows.
+# Managed CI: do not edit job logic here. Change parameters, or the shared workflows in sjors-agentic/ci-workflows.
 ---
-# Thin caller of srobroek/ci-workflows. It runs on pull requests, on main, nightly and on
+# Thin caller of sjors-agentic/ci-workflows. It runs on pull requests, in the merge queue, on main, nightly and on
 # demand. The `plan` job (plan.yml, lanes in .github/ci-lanes.yml) decides which jobs run and
 # where: on a pull request a test job runs when its paths changed; every other run tests
 # everything. The shared workflows skip work themselves (supply-chain audits only the
 # ecosystems whose lockfiles, manifests or workflows changed). The required status check is
-# "ci-gate / verdict". There is no merge queue, so `merge-queue` is false.
+# "ci-gate / verdict". The `merge_group` trigger runs the same jobs on a merge queue's temporary
+# branch, so `merge-queue` is true.
 #
-# No heavy test tier: the suite takes about a minute (https://github.com/srobroek/ci-workflows/blob/main/docs/test-tiers.md).
+# No heavy test tier: the suite takes about a minute (https://github.com/sjors-agentic/ci-workflows/blob/main/docs/test-tiers.md).
 #
-# Routing is best-effort: plan.yml picks the org's self-hosted pool when it sees one idle
-# runner, and otherwise ubuntu-latest. A failed selector never blocks. The release stays in
-# publish.yml, which has its own trigger and trusted publisher.
+# The repository is public, so every job runs on ubuntu-latest and routes nothing. The
+# release stays in publish.yml, which has its own trigger and trusted publisher.
+#
+# A merge group forces test and pack-check even when only docs changed (force in
+# .github/ci-lanes.yml), so the queue always runs the packed-consumer and release-CLI checks.
 #
 # Caches: setup-ci inside the shared test workflow owns them. Only trusted runs save (main and
 # the nightly run); pull requests and manual runs restore only.
@@ -20,6 +23,8 @@ name: ci
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  merge_group:
+    types: [checks_requested]
   push:
     branches: [main]
   # Nightly on main: a full run that also refreshes the caches.
@@ -39,27 +44,23 @@ jobs:
     if: ${{ github.event.pull_request.draft != true }}
     permissions:
       contents: read
-    uses: srobroek/ci-workflows/.github/workflows/plan.yml@08e1912ec9695e8fc139aa4d7b4d8cf42a7259d4 # v1.5.1
+    uses: sjors-agentic/ci-workflows/.github/workflows/plan.yml@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
     with:
-      merge-queue: "false"
+      merge-queue: "true"
       contracts: none
       bot-login: ${{ vars.RELEASE_APP_BOT_LOGIN }}
-      blacksmith-enabled: ${{ vars.BLACKSMITH_ENABLED }}
-    secrets:
-      RUNNER_SELECT_APP_KEY: ${{ secrets.RUNNER_SELECT_APP_KEY }}
 
-  # Install, then `tsc` (the `lint` recipe in the justfile).
+  # Hooks (prek), then the `check` task in Taskfile.yml: frozen install and `tsc`.
   lint:
     needs: plan
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes).lint }}
     permissions:
       contents: read
-    uses: srobroek/ci-workflows/.github/workflows/lint.yml@08e1912ec9695e8fc139aa4d7b4d8cf42a7259d4 # v1.5.1
+    uses: sjors-agentic/ci-workflows/.github/workflows/lint.yml@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
     with:
-      recipe: lint
+      task: check
       cache: true
       timeout-minutes: 15
-      runs-on: ${{ needs.plan.outputs.runs-on-heavy }}
 
   # bun test.
   test:
@@ -67,43 +68,38 @@ jobs:
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes).test }}
     permissions:
       contents: read
-    uses: srobroek/ci-workflows/.github/workflows/test.yml@08e1912ec9695e8fc139aa4d7b4d8cf42a7259d4 # v1.5.1
+    uses: sjors-agentic/ci-workflows/.github/workflows/test.yml@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
     with:
       runner: bun
       setup: '{"tools": "bun node", "cache-save": "trusted"}'
       timeout-minutes: 20
-      pool-timeout-minutes: 20
-      runs-on: ${{ needs.plan.outputs.runs-on-light }}
 
   # The self-check: pack the tarball, install it with bun and run the CLI, then start the
-  # release CLI under this Node without publishing credentials (just pack-check release-cli-check).
+  # release CLI under this Node without publishing credentials (task pack-check release-cli-check).
   pack-check:
     needs: plan
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes)['pack-check'] }}
     permissions:
       contents: read
-    uses: srobroek/ci-workflows/.github/workflows/test.yml@08e1912ec9695e8fc139aa4d7b4d8cf42a7259d4 # v1.5.1
+    uses: sjors-agentic/ci-workflows/.github/workflows/test.yml@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
     with:
       runner: custom
-      command: just pack-check release-cli-check
+      command: task pack-check release-cli-check
       name: pack-check
       junit: "off"
-      setup: '{"tools": "bun node just", "cache-save": "trusted"}'
+      setup: '{"tools": "bun node task", "cache-save": "trusted"}'
       timeout-minutes: 20
-      pool-timeout-minutes: 20
-      runs-on: ${{ needs.plan.outputs.runs-on-light }}
 
   supply-chain:
     needs: plan
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes)['supply-chain'] }}
     permissions:
       contents: read
-    uses: srobroek/ci-workflows/.github/workflows/supply-chain.yml@08e1912ec9695e8fc139aa4d7b4d8cf42a7259d4 # v1.5.1
+    uses: sjors-agentic/ci-workflows/.github/workflows/supply-chain.yml@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
     with:
       # The advisories accepted until their expiry date are waived in osv-scanner.toml; any new one fails.
       sarif: false
       cache: true
-      runs-on: ${{ needs.plan.outputs.runs-on-light }}
 
   security:
     needs: plan
@@ -111,7 +107,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: srobroek/ci-workflows/.github/workflows/security.yml@08e1912ec9695e8fc139aa4d7b4d8cf42a7259d4 # v1.5.1
+    uses: sjors-agentic/ci-workflows/.github/workflows/security.yml@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
     with:
       sarif: false
       cache: true
@@ -121,17 +117,17 @@ jobs:
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes).secrets }}
     permissions:
       contents: read
-    uses: srobroek/ci-workflows/.github/workflows/secrets-scan.yml@08e1912ec9695e8fc139aa4d7b4d8cf42a7259d4 # v1.5.1
+    uses: sjors-agentic/ci-workflows/.github/workflows/secrets-scan.yml@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
     with:
       sarif: false
 
   # The only required check. It fails on a draft, and unless every job above succeeded or
-  # the plan left it out. It needs `plan` only, never a selector: routing is advisory.
+  # the plan left it out.
   ci-gate:
     if: ${{ always() }}
     needs: [plan, lint, test, pack-check, supply-chain, security, secrets]
     permissions: {}
-    uses: srobroek/ci-workflows/.github/workflows/ci-gate.yml@08e1912ec9695e8fc139aa4d7b4d8cf42a7259d4 # v1.5.1
+    uses: sjors-agentic/ci-workflows/.github/workflows/ci-gate.yml@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
     with:
       needs: ${{ toJSON(needs) }}
       plan: ${{ needs.plan.outputs.lanes }}

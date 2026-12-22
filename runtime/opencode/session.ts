@@ -1,6 +1,8 @@
 const MAX_DEPTH = 10;
 
-type SessionGet = (input: { sessionID: string }) => Promise<{ parentID?: string | null } | undefined>;
+type SessionGet = (input: {
+	sessionID: string;
+}) => Promise<{ parentID?: string | null } | undefined>;
 
 /** Resolves any session to its root by walking `parentID`, and caches every session on the walked chain. */
 export function createRootResolver(get: SessionGet) {
@@ -39,7 +41,10 @@ export function createRootResolver(get: SessionGet) {
 }
 
 /** The root of a session in the TUI's synced data, or the first id whose parent is not loaded. */
-export function rootOf(get: (id: string) => { parentID?: string | null } | undefined, sessionID: string): string {
+export function rootOf(
+	get: (id: string) => { parentID?: string | null } | undefined,
+	sessionID: string,
+): string {
 	let id = sessionID;
 	for (let depth = 0; depth < MAX_DEPTH; depth += 1) {
 		const parent = get(id)?.parentID;

@@ -14,13 +14,13 @@ Stack, toolchain versions, commands and approved departures: [docs/engineering.m
 - Shared items: `resolveShared` in `src/generate.ts` resolves a plugin's `shared` list against `<sharedDir>/`; the copies are ordinary common files, so drift and stale removal reuse the `commonDirs` handling.
 - `src/runtime.ts`, `runtime/<harness>/`: the modules plugins vendor into `<harness>/_kit/`. `src/testing.ts`: the `@srobroek/harness-kit/testing` helpers.
 - `release.config.js`, `tsconfig.base.json`: presets that consumers extend. `default.json`: the Renovate preset.
-- `.github/workflows/`: `ci.yml`, `pr-title.yml` and `nightly.yml` call the shared srobroek/ci-workflows blocks (lanes in `.github/ci-lanes.yml`), and `publish.yml` is this repo's own release; `check.yml` and `release.yml` are reusable workflows for consumers. `check.yml` installs with bun when the consumer has `bun.lock`, and with `npm ci` when it still has `package-lock.json`.
+- `.github/workflows/`: `ci.yml`, `pr-title.yml` and `nightly.yml` call the shared sjors-agentic/ci-workflows blocks (lanes in `.github/ci-lanes.yml`), and `publish.yml` is this repo's own release; `check.yml` and `release.yml` are reusable workflows for consumers. `check.yml` installs with bun when the consumer has `bun.lock`, and with `npm ci` when it still has `package-lock.json`.
 - `templates/`: files consumers copy.
 - `tests/fixtures/repo`: the plugin repo the tests copy and generate.
 
 ## Commands
 
-- `bun install --frozen-lockfile`, then `bun test` and `bunx tsc`. `just` wraps every script; `just verify` is the CI gate, and CI calls `just` recipes. `.mise.toml` pins bun and just. `just release-dry-run` previews the next version.
+- `bun install --frozen-lockfile`, then `bun test` and `bunx tsc`. `Taskfile.yml` wraps every script; `task verify` is the CI gate, and CI calls its tasks. `.mise.toml` pins bun, task and just (`publish.yml` still calls the `justfile`). `task release-dry-run` previews the next version.
 - `bun run pack-check`: packs the tarball, installs it with `bun install` and runs the CLI.
 
 ## Rules
