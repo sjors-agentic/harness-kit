@@ -37,6 +37,16 @@ tasks:
       - task: pack-check
       - task: release-cli-check
 
+  typecheck:
+    desc: Type-check with the package.json script. publish.yml runs it before the release.
+    cmds:
+      - bun run typecheck
+
+  release:
+    desc: publish.yml only. Tags, writes the changelog and publishes through npm trusted publishing.
+    cmds:
+      - bunx semantic-release
+
   release-dry-run:
     desc: Previews the next version from the commits on the current branch. Does not tag, publish or push.
     cmds:

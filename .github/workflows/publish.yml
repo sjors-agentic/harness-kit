@@ -31,16 +31,16 @@ jobs:
           node-version: ">=26.13.0 <27"
           registry-url: "https://registry.npmjs.org"
           package-manager-cache: false
-      # bun and just, at the versions in .mise.toml.
+      # bun and task, at the versions in .mise.toml.
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: 2026.12.11
           # Node comes from setup-node above; .mise.toml also pins node for ci.yml.
-          install_args: bun just
+          install_args: bun task
       # Trusted publishing needs npm 11.5.1 or later.
       - run: npm install --global npm@^11.15.0
-      - run: just install test typecheck
-      - run: just release
+      - run: task ts-install test typecheck
+      - run: task release
         env:
           GITHUB_TOKEN: ${{ github.token }}
           HARNESS_KIT_NPM_PUBLISH: "false" # publish-npm below publishes
