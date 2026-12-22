@@ -1,5 +1,5 @@
 # The tag-family table that the shared publish-npm action reads
-# (srobroek/ci-workflows docs/publish.md). semantic-release tags
+# (sjors-agentic/ci-workflows docs/publish.md). semantic-release tags
 # vX.Y.Z on main; there are no candidates.
 ---
 version: 1

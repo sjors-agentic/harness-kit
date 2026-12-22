@@ -48,6 +48,6 @@ A consumer migrates from npm to bun on its own schedule, so the tooling reads th
 
 Bun is the default for installing, running scripts and tests. Three places use npm:
 
-- Publishing stays on npm. In `publish.yml`, semantic-release tags the release with its npm publish off. The shared `srobroek/ci-workflows/actions/publish-npm` action then runs `npm publish --provenance` on the tag, after npm is upgraded. It reads the tag through `.github/release-families.yml`. Publishing uses npm trusted publishing (OIDC) with provenance, and `bun publish` is not confirmed to support it.
+- Publishing stays on npm. In `publish.yml`, semantic-release tags the release with its npm publish off. The shared `sjors-agentic/ci-workflows/actions/publish-npm` action then runs `npm publish --provenance` on the tag, after npm is upgraded. It reads the tag through `.github/release-families.yml`. Publishing uses npm trusted publishing (OIDC) with provenance, and `bun publish` is not confirmed to support it.
 - Consumers' pi packages publish the same way: the release preset's `publishPi` runs `npm publish ./pi --provenance --access public`, and the reusable `release.yml` with `npm-publish: true` installs npm 11.5.1 or later for it. `bun publish` has no provenance or OIDC option.
 - `templates/gitlab-deps-bump.yml` installs bun with `npm install --global bun@1.4.5`, because its image is `node:24` and ships no bun.
