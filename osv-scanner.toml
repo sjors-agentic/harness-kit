@@ -1,6 +1,7 @@
 # Accepted osv-scanner advisories for bun.lock: tar 7.5.23 and cross-spawn 7.0.6, pulled in by
-# semantic-release. Each waiver expires; after that date the scan fails again, so the
-# dependencies get updated or the waiver gets reviewed. Any new advisory still fails the scan.
+# semantic-release, and promzard 4.0.0, bundled in npm (see the last entry). Each waiver expires;
+# after that date the scan fails again, so the dependencies get updated or the waiver gets reviewed.
+# Any new advisory still fails the scan.
 
 [[IgnoredVulns]]
 id = "GHSA-ghv9-86vm-4v8m"
@@ -126,3 +127,12 @@ reason = "Reachable only through semantic-release dev tooling; update the depend
 id = "GHSA-xm6h-2993-3ch9"
 effectiveUntil = 2027-02-01T00:00:00Z
 reason = "Reachable only through semantic-release dev tooling; update the dependency to clear it"
+
+# promzard 4.0.0 has no patched version. It is bundled in npm 12.2.3 (npm/init-package-json/promzard), which
+# @semantic-release/npm requires, directly and through semantic-release. `npm init` is the only npm
+# command that loads promzard. Releases and publish.yml call `npm publish`, never `npm init`, so the code path is
+# not reached. Waiver capped at 90 days; remove it when promzard has a fix and npm bundles it.
+[[IgnoredVulns]]
+id = "GHSA-fc4x-77cm-c82f"
+effectiveUntil = 2027-03-15T00:00:00Z
+reason = "No patched promzard version exists (affects <= 4.0.0). Reachable only via `npm init` in npm's bundled init-package-json, which dev tooling and release publishing never run"
