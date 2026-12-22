@@ -4,18 +4,10 @@
 lanes:
   lint: {}
   # The reusable check.yml is tested (tests/install-deps.test.ts), so a change to it runs the tests.
-  # Only docs, the nightly and PR-title callers, and renovate.json skip them.
+  # The job also runs the pack-check and release-cli-check tasks, and pack-check needs README.md in
+  # the tarball (scripts/pack-check.sh), so only CHANGELOG.md and AGENTS.md of the Markdown skip it.
+  # Only those two, docs, LICENSE, the nightly and PR-title callers, and renovate.json skip the job.
   test:
-    paths:
-      - "**"
-      - "!*.md"
-      - "!docs/**"
-      - "!LICENSE"
-      - "!renovate.json"
-      - "!.github/workflows/nightly.yml"
-      - "!.github/workflows/pr-title.yml"
-  # pack-check needs README.md in the tarball (scripts/pack-check.sh), so only CHANGELOG.md and AGENTS.md skip it.
-  pack-check:
     paths:
       - "**"
       - "!CHANGELOG.md"
@@ -29,10 +21,10 @@ lanes:
   security: {}
   secrets: {}
 # A pull request runs only the lanes whose paths changed. Every other event runs every lane; the
-# merge group also forces test and pack-check, so a docs-only group still runs the packed-consumer
-# and release-CLI checks. force replaces the default, so the other events are listed.
+# merge group also forces test, so a docs-only group still runs the packed-consumer and release-CLI
+# checks. force replaces the default, so the other events are listed.
 force:
   push: all
   schedule: all
   workflow_dispatch: all
-  merge_group: [test, pack-check]
+  merge_group: [test]
