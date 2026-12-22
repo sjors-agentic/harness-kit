@@ -8,4 +8,4 @@ components:
     path: "."
     require-rc: false
     families:
-      - {kind: stable, prefix: ""}
+      - { kind: stable, prefix: "" }
