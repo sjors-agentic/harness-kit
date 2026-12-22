@@ -44,6 +44,11 @@ jobs:
           set -euo pipefail
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::republish-tag must be vX.Y.Z, got: $TAG"; exit 1; }
           git merge-base --is-ancestor "refs/tags/$TAG" origin/main || { echo "::error::$TAG is not on main"; exit 1; }
+      # Release tags older than .github/release-families.yml do not carry it. The publisher reads the table from the
+      # checkout, so a recovery run takes it from the dispatch commit (github.sha, on main) and leaves the package at the tag.
+      - name: The tag-family table of the dispatch commit
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        run: git show "$GITHUB_SHA:.github/release-families.yml" > "$RUNNER_TEMP/release-families.yml"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ">=26.13.0 <27"
@@ -68,10 +73,15 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           HARNESS_KIT_NPM_PUBLISH: "false" # publish-npm below publishes
+      # protect-latest refuses a version below npm's latest: the explicit --tag latest drops the guard npm applies only
+      # to an implicit tag, so a recovery of an older release could otherwise move latest backward. first-publish stays
+      # off: the package's first publish is by hand, which is also why RELEASE_ENABLED waits for it.
       - if: ${{ steps.release.outputs.tag != '' || inputs.republish-tag != '' }}
-        uses: sjors-agentic/ci-workflows/actions/publish-npm@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
+        uses: sjors-agentic/ci-workflows/actions/publish-npm@25d8aec6dc9fdab0413ba24679f1ca0122bd7589 # v3.3.0
         with:
           packages: .
           tag: ${{ steps.release.outputs.tag || inputs.republish-tag }}
+          families-file: ${{ inputs.republish-tag && format('{0}/release-families.yml', runner.temp) || '.github/release-families.yml' }}
           provenance: "true"
+          protect-latest: "true"
           environment: none
