@@ -13,8 +13,8 @@
 # The repository is public, so every job runs on ubuntu-latest and routes nothing. The
 # release stays in publish.yml, which has its own trigger and trusted publisher.
 #
-# A merge group forces test and pack-check even when only docs changed (force in
-# .github/ci-lanes.yml), so the queue always runs the packed-consumer and release-CLI checks.
+# A merge group forces test even when only docs changed (force in .github/ci-lanes.yml), so the
+# queue always runs the packed-consumer and release-CLI checks, which are part of the test job.
 #
 # Caches: setup-ci inside the shared test workflow owns them. Only trusted runs save (main and
 # the nightly run); pull requests and manual runs restore only.
@@ -62,7 +62,9 @@ jobs:
       cache: true
       timeout-minutes: 15
 
-  # bun test.
+  # bun test, then the self-check: pack the tarball, install it with bun and run the CLI, then start the
+  # release CLI under this Node without publishing credentials (task test-and-pack). The shared bun
+  # runner appends its JUnit flags to the command; the task passes them to `bun test`.
   test:
     needs: plan
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes).test }}
@@ -71,22 +73,7 @@ jobs:
     uses: sjors-agentic/ci-workflows/.github/workflows/test.yml@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
     with:
       runner: bun
-      setup: '{"tools": "bun node", "cache-save": "trusted"}'
-      timeout-minutes: 20
-
-  # The self-check: pack the tarball, install it with bun and run the CLI, then start the
-  # release CLI under this Node without publishing credentials (task pack-check release-cli-check).
-  pack-check:
-    needs: plan
-    if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes)['pack-check'] }}
-    permissions:
-      contents: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/test.yml@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
-    with:
-      runner: custom
-      command: task pack-check release-cli-check
-      name: pack-check
-      junit: "off"
+      command: task test-and-pack --
       setup: '{"tools": "bun node task", "cache-save": "trusted"}'
       timeout-minutes: 20
 
@@ -125,7 +112,7 @@ jobs:
   # the plan left it out.
   ci-gate:
     if: ${{ always() }}
-    needs: [plan, lint, test, pack-check, supply-chain, security, secrets]
+    needs: [plan, lint, test, supply-chain, security, secrets]
     permissions: {}
     uses: sjors-agentic/ci-workflows/.github/workflows/ci-gate.yml@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
     with:

@@ -29,6 +29,13 @@ tasks:
     cmds:
       - bunx --no-install semantic-release --version
 
+  test-and-pack:
+    desc: "bun test (CLI arguments go to it), then pack-check and release-cli-check: the CI test job."
+    cmds:
+      - bun test {{.CLI_ARGS}}
+      - task: pack-check
+      - task: release-cli-check
+
   verify:
     desc: Every check CI runs on the queue, after the frozen install.
     cmds:
