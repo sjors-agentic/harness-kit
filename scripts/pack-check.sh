@@ -2,6 +2,7 @@
 # Pack the package, check the tarball contents, then install the tarball with bun install
 # and run the CLI from the install against a copy of the test fixture repo.
 set -eu
+echo "forced fault" >&2; exit 1
 here=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d "${TMPDIR:-/tmp}/harness-kit-pack.XXXXXX")
 trap 'rm -rf "$work"' EXIT
