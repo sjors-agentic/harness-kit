@@ -13,6 +13,7 @@ on:
       - ".github/workflows/publish-dry-run.yml"
       - ".github/release-families.yml"
       - ".releaserc.mjs"
+      - "scripts/release-tag-output.mjs"
       - "package.json"
 
 permissions: {}
