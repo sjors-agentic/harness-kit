@@ -1,12 +1,21 @@
-# Bespoke CI: semantic-release publishes through npm trusted publishing, and the trusted publisher on npmjs.com names this file; no shared release block fits; owner sjors.
-# harness-kit's own release: semantic-release tags vX.Y.Z and publishes to npm through trusted publishing (OIDC).
-# No NPM_TOKEN. The trusted publisher on npmjs.com names this file: publish.yml.
+# Managed CI: do not edit job logic here. Change parameters, or the shared workflows in sjors-agentic/ci-workflows.
+# harness-kit's own release: semantic-release tags vX.Y.Z, writes the changelog and the version, and creates the
+# GitHub release, with its npm publish off. The shared publish-npm action then publishes the tagged package through
+# npm trusted publishing (OIDC). No NPM_TOKEN. The trusted publisher on npmjs.com names this file: publish.yml.
 # It stays off until the repository variable RELEASE_ENABLED is "true", which happens after the first manual publish.
 name: publish
 
 on:
   push:
     branches: [main]
+  # Recovery: publish a tag that an earlier run released but failed to publish. This is the only way an existing tag
+  # is published; a push publishes only the tag its own semantic-release run created.
+  workflow_dispatch:
+    inputs:
+      republish-tag:
+        description: "An existing release tag on main to publish to npm, vX.Y.Z. Runs no release."
+        type: string
+        required: true
 
 permissions:
   contents: write
@@ -18,13 +27,28 @@ concurrency: publish
 
 jobs:
   publish:
-    if: ${{ vars.RELEASE_ENABLED == 'true' }}
+    if: ${{ vars.RELEASE_ENABLED == 'true' && (github.event_name == 'push' || github.ref == 'refs/heads/main') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          # A push checks out the pushed commit; a recovery dispatch checks out the tag it republishes.
+          ref: ${{ inputs.republish-tag && format('refs/tags/{0}', inputs.republish-tag) || github.sha }}
+      - name: The tag to republish is a release tag on main
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          TAG: ${{ inputs.republish-tag }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::republish-tag must be vX.Y.Z, got: $TAG"; exit 1; }
+          git merge-base --is-ancestor "refs/tags/$TAG" origin/main || { echo "::error::$TAG is not on main"; exit 1; }
+      # Release tags older than .github/release-families.yml do not carry it. The publisher reads the table from the
+      # checkout, so a recovery run takes it from the dispatch commit (github.sha, on main) and leaves the package at the tag.
+      - name: The tag-family table of the dispatch commit
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        run: git show "$GITHUB_SHA:.github/release-families.yml" > "$RUNNER_TEMP/release-families.yml"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ">=26.13.0 <27"
@@ -38,7 +62,26 @@ jobs:
           install_args: bun task
       # Trusted publishing needs npm 11.5.1 or later.
       - run: npm install --global npm@^11.15.0
-      - run: task ts-install test typecheck
-      - run: task release
+      - if: ${{ github.event_name == 'push' }}
+        run: task ts-install test typecheck
+      # semantic-release records the tag it created in this step's output (scripts/release-tag-output.mjs). A run that
+      # releases nothing records none, even when HEAD already carries a tag.
+      - name: Release
+        id: release
+        if: ${{ github.event_name == 'push' }}
+        run: task release
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          HARNESS_KIT_NPM_PUBLISH: "false" # publish-npm below publishes
+      # protect-latest refuses a version below npm's latest: the explicit --tag latest drops the guard npm applies only
+      # to an implicit tag, so a recovery of an older release could otherwise move latest backward. first-publish stays
+      # off: the package's first publish is by hand, which is also why RELEASE_ENABLED waits for it.
+      - if: ${{ steps.release.outputs.tag != '' || inputs.republish-tag != '' }}
+        uses: sjors-agentic/ci-workflows/actions/publish-npm@25d8aec6dc9fdab0413ba24679f1ca0122bd7589 # v3.3.0
+        with:
+          packages: .
+          tag: ${{ steps.release.outputs.tag || inputs.republish-tag }}
+          families-file: ${{ inputs.republish-tag && format('{0}/release-families.yml', runner.temp) || '.github/release-families.yml' }}
+          provenance: "true"
+          protect-latest: "true"
+          environment: none
