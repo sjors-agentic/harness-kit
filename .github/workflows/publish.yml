@@ -31,9 +31,43 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # main's ruleset rejects the release commit from GITHUB_TOKEN and lets only the release App push it (the App is a
+      # bypass actor). The token is minted for this repository only, and only for the push run: a recovery dispatch
+      # pushes nothing. It goes to the Release step alone, never to checkout or to the steps that run before it.
+      - name: Mint the release App token
+        id: app-token
+        if: ${{ github.event_name == 'push' }}
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+      # The release commit's author and committer are the App's bot user: semantic-release reads GIT_AUTHOR_* and
+      # GIT_COMMITTER_* and otherwise commits as semantic-release-bot. The id is public; the job token reads it.
+      - name: Resolve the release commit identity
+        id: identity
+        if: ${{ github.event_name == 'push' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOT_LOGIN: ${{ vars.RELEASE_APP_BOT_LOGIN }}
+        run: |
+          set -euo pipefail
+          [[ "$BOT_LOGIN" =~ ^[A-Za-z0-9-]+\[bot\]$ ]] || { echo "::error::RELEASE_APP_BOT_LOGIN must be a bot login such as my-app[bot], got: $BOT_LOGIN"; exit 1; }
+          path="users/${BOT_LOGIN//[/%5B}"; path="${path//]/%5D}"
+          id=$(gh api "$path" --jq .id)
+          [[ "$id" =~ ^[0-9]+$ ]] || { echo "::error::GET /$path returned no numeric id"; exit 1; }
+          {
+            echo "name=$BOT_LOGIN"
+            echo "email=${id}+${BOT_LOGIN}@users.noreply.github.com"
+          } >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          # No credential is left in .git/config. semantic-release first tries a plain push to the repository URL and
+          # uses it as is when that works, so a persisted GITHUB_TOKEN would win over the App token below.
+          persist-credentials: false
           # A push checks out the pushed commit; a recovery dispatch checks out the tag it republishes.
           ref: ${{ inputs.republish-tag && format('refs/tags/{0}', inputs.republish-tag) || github.sha }}
       - name: The tag to republish is a release tag on main
@@ -71,7 +105,13 @@ jobs:
         if: ${{ github.event_name == 'push' }}
         run: task release
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          # The only credential in the environment: with GH_TOKEN and the other token variables unset, semantic-release
+          # pushes to https://x-access-token:<this token>@github.com/<repository> and creates the GitHub release with it.
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+          GIT_AUTHOR_NAME: ${{ steps.identity.outputs.name }}
+          GIT_AUTHOR_EMAIL: ${{ steps.identity.outputs.email }}
+          GIT_COMMITTER_NAME: ${{ steps.identity.outputs.name }}
+          GIT_COMMITTER_EMAIL: ${{ steps.identity.outputs.email }}
           HARNESS_KIT_NPM_PUBLISH: "false" # publish-npm below publishes
       # protect-latest refuses a version below npm's latest: the explicit --tag latest drops the guard npm applies only
       # to an implicit tag, so a recovery of an older release could otherwise move latest backward. first-publish stays
