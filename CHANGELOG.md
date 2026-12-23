@@ -1,3 +1,10 @@
+## [1.13.2](https://github.com/sjors-agentic/harness-kit/compare/v1.13.1...v1.13.2) (2026-12-23)
+
+### Bug Fixes
+
+* **deps:** waive GHSA-fc4x-77cm-c82f (promzard via npm) ([#62](https://github.com/sjors-agentic/harness-kit/issues/62)) ([5102583](https://github.com/sjors-agentic/harness-kit/commit/510258346f6961da905d2098e2dd46f706a719ff))
+* **publish:** push the release commit with the release App token ([#68](https://github.com/sjors-agentic/harness-kit/issues/68)) ([97d486f](https://github.com/sjors-agentic/harness-kit/commit/97d486fc64e8abfbd6a7361c2bf8a9f7a3a4c821))
+
 ## [1.13.1](https://github.com/sjors-agentic/harness-kit/compare/v1.13.0...v1.13.1) (2026-12-19)
 
 ### Bug Fixes
