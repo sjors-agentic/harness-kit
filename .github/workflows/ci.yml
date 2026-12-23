@@ -44,7 +44,7 @@ jobs:
     if: ${{ github.event.pull_request.draft != true }}
     permissions:
       contents: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/plan.yml@e8f08c94d8e81f04adef68b00203fc6ef20312a6 # v3.5.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/plan.yml@544f376abd2b5c105f52408287f6cd5b649e809c # v3.7.0
     with:
       merge-queue: "true"
       contracts: none
@@ -56,11 +56,13 @@ jobs:
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes).lint }}
     permissions:
       contents: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/lint.yml@e8f08c94d8e81f04adef68b00203fc6ef20312a6 # v3.5.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/lint.yml@544f376abd2b5c105f52408287f6cd5b649e809c # v3.7.0
     with:
       task: check
       task-required: true
       cache: true
+      # Warn only: findings are annotations and a job-summary table, never a failure (docs/hygiene.md).
+      hygiene: all
       timeout-minutes: 15
 
   # bun test, then the self-check: pack the tarball, install it with bun and run the CLI, then start the
@@ -71,51 +73,36 @@ jobs:
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes).test }}
     permissions:
       contents: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/test.yml@e8f08c94d8e81f04adef68b00203fc6ef20312a6 # v3.5.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/test.yml@544f376abd2b5c105f52408287f6cd5b649e809c # v3.7.0
     with:
       runner: bun
       command: task test-and-pack --
       setup: '{"tools": "bun node task", "cache-save": "trusted"}'
       timeout-minutes: 20
 
-  supply-chain:
+  # supply-chain, security and secrets-scan as the three parts of one job (static-checks.yml): one runner and one setup.
+  static-checks:
     needs: plan
-    if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes)['supply-chain'] }}
-    permissions:
-      contents: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/supply-chain.yml@e8f08c94d8e81f04adef68b00203fc6ef20312a6 # v3.5.0
-    with:
-      # The advisories accepted until their expiry date are waived in osv-scanner.toml; any new one fails.
-      sarif: false
-      cache: true
-
-  security:
-    needs: plan
-    if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes).security }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes)['static-checks'] }}
     permissions:
       contents: read
       actions: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/security.yml@e8f08c94d8e81f04adef68b00203fc6ef20312a6 # v3.5.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/static-checks.yml@544f376abd2b5c105f52408287f6cd5b649e809c # v3.7.0
     with:
-      sarif: false
-      cache: true
-
-  secrets:
-    needs: plan
-    if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes).secrets }}
-    permissions:
-      contents: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/secrets-scan.yml@e8f08c94d8e81f04adef68b00203fc6ef20312a6 # v3.5.0
-    with:
-      sarif: false
+      # The advisories accepted until their expiry date are waived in osv-scanner.toml; any new one fails.
+      supply-chain-sarif: false
+      supply-chain-cache: true
+      security-sarif: false
+      security-cache: true
+      secrets-scan-sarif: false
 
   # The only required check. It fails on a draft, and unless every job above succeeded or
   # the plan left it out.
   ci-gate:
     if: ${{ always() }}
-    needs: [plan, lint, test, supply-chain, security, secrets]
+    needs: [plan, lint, test, static-checks]
     permissions: {}
-    uses: sjors-agentic/ci-workflows/.github/workflows/ci-gate.yml@e8f08c94d8e81f04adef68b00203fc6ef20312a6 # v3.5.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/ci-gate.yml@544f376abd2b5c105f52408287f6cd5b649e809c # v3.7.0
     with:
       needs: ${{ toJSON(needs) }}
       plan: ${{ needs.plan.outputs.lanes }}
