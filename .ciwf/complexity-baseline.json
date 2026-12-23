@@ -1,0 +1,27 @@
+{
+	"limit": 15,
+	"functions": {
+		"runtime/pi/prereqs.ts::comparators": 18,
+		"runtime/pi/rules.ts::compileTrigger": 31,
+		"runtime/pi/rules.ts::globToRegExp": 23,
+		"runtime/pi/rules.ts::scalarAt": 28,
+		"src/cli.ts::main": 29,
+		"src/config.ts::(anonymous)#2": 17,
+		"src/config.ts::resolveConfig": 72,
+		"src/generate.ts::(anonymous)#5": 17,
+		"src/generate.ts::commonMcpServers": 22,
+		"src/generate.ts::inventoryOf": 29,
+		"src/generate.ts::manifests": 25,
+		"src/generate.ts::ownedCopies": 30,
+		"src/generate.ts::readPlugin": 44,
+		"src/pi.ts::piAgent": 23,
+		"src/runtime.ts::resolveRuntime": 18,
+		"src/validate-pi.ts::piPackageProblems": 24
+	},
+	"grown": [
+		{
+			"reason": "first baseline",
+			"count": 16
+		}
+	]
+}

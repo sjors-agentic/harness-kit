@@ -21,44 +21,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  supply-chain:
-    permissions:
-      contents: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/supply-chain.yml@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
-    with:
-      # The advisories accepted until their expiry date are waived in osv-scanner.toml; any new one fails.
-      mode: full
-      sarif: true
-      cache: true
-
-  security:
+  static-checks:
     permissions:
       contents: read
       actions: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/security.yml@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/static-checks.yml@544f376abd2b5c105f52408287f6cd5b649e809c # v3.7.0
     with:
-      sarif: true
-      cache: true
-
-  secrets:
-    permissions:
-      contents: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/secrets-scan.yml@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
-    with:
-      sarif: true
+      # The advisories accepted until their expiry date are waived in osv-scanner.toml; any new one fails.
+      supply-chain-mode: full
+      supply-chain-sarif: true
+      supply-chain-cache: true
+      security-sarif: true
+      security-cache: true
+      secrets-scan-sarif: true
 
   codeql:
     permissions:
       contents: read
       security-events: write
       actions: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/codeql.yml@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/codeql.yml@544f376abd2b5c105f52408287f6cd5b649e809c # v3.7.0
     with:
       languages: '["actions", "javascript-typescript"]'
       cache: true
 
   sarif-upload:
-    needs: [supply-chain, security, secrets]
+    needs: [static-checks]
     if: ${{ !cancelled() }}
     strategy:
       fail-fast: false
@@ -71,7 +59,7 @@ jobs:
       contents: read
       security-events: write
       actions: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/sarif-upload.yml@9f86604649a5cad272cb04a3dac973af9d42e1a5 # v3.1.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/sarif-upload.yml@544f376abd2b5c105f52408287f6cd5b649e809c # v3.7.0
     with:
       artifact-name: ${{ matrix.artifact }}
       category-prefix: ${{ matrix.category }}

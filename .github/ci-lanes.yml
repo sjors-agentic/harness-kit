@@ -17,9 +17,7 @@ lanes:
       - "!renovate.json"
       - "!.github/workflows/nightly.yml"
       - "!.github/workflows/pr-title.yml"
-  supply-chain: {}
-  security: {}
-  secrets: {}
+  static-checks: {}
 # A pull request runs only the lanes whose paths changed. Every other event runs every lane; the
 # merge group also forces test, so a docs-only group still runs the packed-consumer and release-CLI
 # checks. force replaces the default, so the other events are listed.
