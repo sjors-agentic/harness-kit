@@ -44,7 +44,7 @@ jobs:
     if: ${{ github.event.pull_request.draft != true }}
     permissions:
       contents: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/plan.yml@63a8cb9af0ad46cc45a2ea78c8176a1be8b8cbdf # v3.8.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/plan.yml@f1a83732a5cf5fa5349ee0bcdf66a12e9eab0215 # v3.8.1
     with:
       merge-queue: "true"
       contracts: none
@@ -56,7 +56,7 @@ jobs:
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes).lint }}
     permissions:
       contents: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/lint.yml@63a8cb9af0ad46cc45a2ea78c8176a1be8b8cbdf # v3.8.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/lint.yml@f1a83732a5cf5fa5349ee0bcdf66a12e9eab0215 # v3.8.1
     with:
       task: check
       task-required: true
@@ -73,7 +73,7 @@ jobs:
     if: ${{ !cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.lanes).test }}
     permissions:
       contents: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/test.yml@63a8cb9af0ad46cc45a2ea78c8176a1be8b8cbdf # v3.8.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/test.yml@f1a83732a5cf5fa5349ee0bcdf66a12e9eab0215 # v3.8.1
     with:
       runner: bun
       command: task test-and-pack --
@@ -87,7 +87,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/static-checks.yml@63a8cb9af0ad46cc45a2ea78c8176a1be8b8cbdf # v3.8.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/static-checks.yml@f1a83732a5cf5fa5349ee0bcdf66a12e9eab0215 # v3.8.1
     with:
       # The advisories accepted until their expiry date are waived in osv-scanner.toml; any new one fails.
       supply-chain-sarif: false
@@ -103,7 +103,7 @@ jobs:
     if: ${{ always() }}
     needs: [plan, lint, test, static-checks]
     permissions: {}
-    uses: sjors-agentic/ci-workflows/.github/workflows/ci-gate.yml@63a8cb9af0ad46cc45a2ea78c8176a1be8b8cbdf # v3.8.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/ci-gate.yml@f1a83732a5cf5fa5349ee0bcdf66a12e9eab0215 # v3.8.1
     with:
       needs: ${{ toJSON(needs) }}
       plan: ${{ needs.plan.outputs.lanes }}
