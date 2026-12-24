@@ -25,7 +25,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/static-checks.yml@bf029d5ca3af2b2e0dd1c2a54af19fcd371dbef4 # v3.9.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/static-checks.yml@4ccdc9afefeb4928fd25af620fa42bf3f47bcd60 # v3.10.0
     with:
       # The advisories accepted until their expiry date are waived in osv-scanner.toml; any new one fails.
       supply-chain-mode: full
@@ -40,7 +40,7 @@ jobs:
       contents: read
       security-events: write
       actions: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/codeql.yml@bf029d5ca3af2b2e0dd1c2a54af19fcd371dbef4 # v3.9.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/codeql.yml@4ccdc9afefeb4928fd25af620fa42bf3f47bcd60 # v3.10.0
     with:
       languages: '["actions", "javascript-typescript"]'
       cache: true
@@ -59,7 +59,7 @@ jobs:
       contents: read
       security-events: write
       actions: read
-    uses: sjors-agentic/ci-workflows/.github/workflows/sarif-upload.yml@bf029d5ca3af2b2e0dd1c2a54af19fcd371dbef4 # v3.9.0
+    uses: sjors-agentic/ci-workflows/.github/workflows/sarif-upload.yml@4ccdc9afefeb4928fd25af620fa42bf3f47bcd60 # v3.10.0
     with:
       artifact-name: ${{ matrix.artifact }}
       category-prefix: ${{ matrix.category }}
