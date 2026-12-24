@@ -117,7 +117,7 @@ jobs:
       # to an implicit tag, so a recovery of an older release could otherwise move latest backward. first-publish stays
       # off: the package's first publish is by hand, which is also why RELEASE_ENABLED waits for it.
       - if: ${{ steps.release.outputs.tag != '' || inputs.republish-tag != '' }}
-        uses: sjors-agentic/ci-workflows/actions/publish-npm@f1a83732a5cf5fa5349ee0bcdf66a12e9eab0215 # v3.8.1
+        uses: sjors-agentic/ci-workflows/actions/publish-npm@bf029d5ca3af2b2e0dd1c2a54af19fcd371dbef4 # v3.9.0
         with:
           packages: .
           tag: ${{ steps.release.outputs.tag || inputs.republish-tag }}
