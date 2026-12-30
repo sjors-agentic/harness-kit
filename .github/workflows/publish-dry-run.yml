@@ -43,7 +43,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "tag=v$(jq -er .version package.json)" >> "$GITHUB_OUTPUT"
-      - uses: sjors-agentic/ci-workflows/actions/publish-npm@436728dc76a82bf22beb4c8f85431796657c7e2e # v3.10.3
+      - uses: sjors-agentic/ci-workflows/actions/publish-npm@86391e748a9ab82561ccc9273ac3cfca19a39db1 # v3.11.0
         with:
           packages: .
           tag: ${{ steps.tag.outputs.tag }}
